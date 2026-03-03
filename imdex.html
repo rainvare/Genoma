@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Genoma Familiar</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080c10;
+  --s1: #0e1420;
+  --s2: #131a28;
+  --s3: #1a2235;
+  --border: rgba(255,255,255,0.06);
+  --border2: rgba(255,255,255,0.12);
+  --mom: #e879f9;
+  --dad: #38bdf8;
+  --girl: #4ade80;
+  --gold: #fbbf24;
+  --warn: #fb923c;
+  --ok: #4ade80;
+  --text: #dde4f0;
+  --mid: #8896b0;
+  --dim: #4a5568;
+  --red: #f87171;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'IBM Plex Sans',sans-serif;
+  font-weight:300;
+  font-size:14px;
+  line-height:1.6;
+  min-height:100vh;
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 10% 10%,rgba(232,121,249,0.035) 0%,transparent 70%),
+    radial-gradient(ellipse 50% 60% at 90% 90%,rgba(56,189,248,0.03) 0%,transparent 70%),
+    radial-gradient(ellipse 40% 30% at 50% 50%,rgba(74,222,128,0.015) 0%,transparent 60%);
+  pointer-events:none;z-index:0;
+}
+
+/* ── HEADER ── */
+header{
+  position:relative;z-index:20;
+  padding:40px 56px 28px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:flex-end;justify-content:space-between;gap:24px;
+  flex-wrap:wrap;
+}
+.h-title{font-family:'Lora',serif;font-size:clamp(24px,3.5vw,42px);font-weight:400;color:#fff;line-height:1.1;}
+.h-title em{font-style:italic;color:var(--mom);}
+.h-sub{margin-top:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--dim);letter-spacing:0.08em;}
+.persons{display:flex;gap:10px;flex-wrap:wrap;}
+.pbadge{
+  display:flex;align-items:center;gap:7px;
+  padding:7px 14px;border-radius:100px;
+  border:1px solid var(--border);background:var(--s1);
+  font-family:'IBM Plex Mono',monospace;font-size:11px;
+  cursor:pointer;transition:all 0.18s;letter-spacing:0.05em;
+  color:var(--mid);
+}
+.pbadge:hover{border-color:var(--border2);background:var(--s2);color:var(--text);}
+.pdot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+
+/* ── NAV ── */
+nav{
+  position:sticky;top:0;z-index:30;
+  background:rgba(8,12,16,0.92);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  padding:0 56px;
+  display:flex;gap:0;overflow-x:auto;scrollbar-width:none;
+}
+nav::-webkit-scrollbar{display:none;}
+.ntab{
+  padding:16px 20px;font-size:12px;
+  font-family:'IBM Plex Mono',monospace;letter-spacing:0.04em;
+  color:var(--dim);cursor:pointer;border-bottom:2px solid transparent;
+  transition:all 0.18s;white-space:nowrap;
+}
+.ntab:hover{color:var(--mid);}
+.ntab.active{color:var(--text);border-bottom-color:var(--gold);}
+
+/* ── MAIN ── */
+main{position:relative;z-index:5;max-width:1120px;margin:0 auto;padding:48px 56px 80px;}
+.section{display:none;}
+.section.active{display:block;animation:fadeUp 0.28s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── SECTION HEADER ── */
+.sec-hd{margin-bottom:36px;}
+.sec-hd h2{font-family:'Lora',serif;font-size:28px;font-weight:400;color:#fff;margin-bottom:6px;}
+.sec-hd p{font-size:13px;color:var(--mid);max-width:620px;line-height:1.7;}
+
+/* ── STAT GRID ── */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px;}
+.stat-card{
+  background:var(--s1);border:1px solid var(--border);border-radius:14px;
+  padding:20px 22px;text-align:center;
+}
+.stat-num{font-family:'Lora',serif;font-size:36px;font-weight:500;line-height:1;margin-bottom:6px;}
+.stat-lbl{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--dim);letter-spacing:0.1em;text-transform:uppercase;}
+
+/* ── COMPARE BLOCK ── */
+.cblock{background:var(--s1);border:1px solid var(--border);border-radius:16px;padding:24px 26px;margin-bottom:14px;}
+.cblock-title{
+  font-family:'Lora',serif;font-size:16px;font-weight:500;color:#fff;
+  margin-bottom:4px;
+}
+.cblock-sub{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--dim);letter-spacing:0.08em;margin-bottom:18px;}
+.chead{display:grid;grid-template-columns:200px 1fr 1fr 1fr;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:4px;}
+.chead span{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--dim);padding:0 10px;}
+.crow{
+  display:grid;grid-template-columns:200px 1fr 1fr 1fr;gap:10px;
+  padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.03);align-items:start;
+}
+.crow:last-child{border-bottom:none;}
+.crow-label{
+  font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mid);
+  padding-top:6px;line-height:1.4;
+}
+.crow-label small{display:block;font-size:10px;color:var(--dim);margin-top:2px;}
+.ccell{
+  font-size:12px;padding:8px 10px;border-radius:8px;
+  background:rgba(255,255,255,0.025);line-height:1.5;
+  border-left:2px solid transparent;
+}
+.ccell strong{display:block;font-weight:500;font-size:12px;margin-bottom:2px;}
+.ccell small{color:var(--dim);font-size:11px;font-family:'IBM Plex Mono',monospace;}
+.ccell.mom{border-left-color:var(--mom);}
+.ccell.dad{border-left-color:var(--dad);}
+.ccell.girl{border-left-color:var(--girl);}
+.ccell.warn{background:rgba(251,146,60,0.06);}
+.ccell.ok-cell{background:rgba(74,222,128,0.04);}
+
+/* ── WIDE CARD ── */
+.wcard{
+  background:var(--s1);border:1px solid var(--border);border-radius:16px;
+  padding:24px 26px;margin-bottom:14px;
+}
+.wcard h3{font-family:'Lora',serif;font-size:16px;font-weight:500;color:#fff;margin-bottom:4px;}
+.wcard .wsub{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--dim);letter-spacing:0.08em;margin-bottom:14px;}
+.wcard p{font-size:13px;color:var(--mid);line-height:1.75;margin-bottom:10px;}
+.wcard p:last-child{margin-bottom:0;}
+.wcard p strong{color:var(--text);font-weight:500;}
+
+/* ── ALERT ── */
+.alert{border-radius:10px;padding:14px 16px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start;}
+.alert-ok{background:rgba(74,222,128,0.05);border:1px solid rgba(74,222,128,0.15);}
+.alert-warn{background:rgba(251,146,60,0.05);border:1px solid rgba(251,146,60,0.15);}
+.alert-info{background:rgba(56,189,248,0.05);border:1px solid rgba(56,189,248,0.15);}
+.alert-icon{font-size:15px;flex-shrink:0;margin-top:1px;}
+.alert-body{font-size:12.5px;color:var(--mid);line-height:1.65;}
+.alert-body strong{color:var(--text);font-weight:500;display:block;margin-bottom:2px;font-size:13px;}
+
+/* ── ANCESTRY BARS ── */
+.anc-bar{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.anc-lbl{font-size:12px;color:var(--mid);width:170px;flex-shrink:0;}
+.anc-track{flex:1;height:5px;background:rgba(255,255,255,0.05);border-radius:3px;overflow:hidden;}
+.anc-fill{height:100%;border-radius:3px;transition:width 1.2s cubic-bezier(.4,0,.2,1);}
+.anc-pct{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--dim);width:36px;text-align:right;}
+
+/* ── PORTRAIT GRID ── */
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.pcard{background:var(--s1);border:1px solid var(--border);border-radius:16px;padding:24px 26px;}
+.pcard h3{font-family:'Lora',serif;font-size:17px;font-weight:400;color:#fff;margin-bottom:18px;display:flex;align-items:center;gap:9px;}
+.pdot-lg{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0;}
+.pitem{display:flex;justify-content:space-between;align-items:flex-start;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.04);gap:12px;}
+.pitem:last-child{border-bottom:none;}
+.pi-lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--dim);flex-shrink:0;width:130px;line-height:1.4;}
+.pi-val{font-size:12.5px;color:var(--text);text-align:right;line-height:1.5;}
+.pi-val small{display:block;font-size:11px;color:var(--dim);font-family:'IBM Plex Mono',monospace;}
+
+/* ── PROB BARS ── */
+.prob-row{display:flex;align-items:center;gap:10px;margin-bottom:7px;}
+.prob-lbl{font-size:12px;color:var(--mid);width:260px;flex-shrink:0;}
+.prob-track{flex:1;height:4px;background:rgba(255,255,255,0.05);border-radius:2px;overflow:hidden;}
+.prob-fill{height:100%;border-radius:2px;}
+.prob-pct{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--dim);width:32px;text-align:right;}
+
+/* ── TAG / CHIP ── */
+.tag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:100px;font-family:'IBM Plex Mono',monospace;font-size:10px;margin:2px 2px 2px 0;}
+.tag-ok{background:rgba(74,222,128,0.08);color:var(--ok);}
+.tag-warn{background:rgba(251,146,60,0.08);color:var(--warn);}
+.tag-info{background:rgba(56,189,248,0.08);color:var(--dad);}
+.tag-purple{background:rgba(232,121,249,0.08);color:var(--mom);}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;background:var(--s2);border:1px solid var(--border);border-radius:9px;font-size:12px;color:var(--mid);margin:4px 4px 4px 0;}
+
+/* ── GENOTYPE BADGE ── */
+.gbadge{
+  display:inline-block;padding:1px 7px;border-radius:4px;
+  font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:400;
+  background:rgba(255,255,255,0.06);color:var(--mid);
+}
+
+/* ── SCORE BAR ── */
+.score-wrap{margin-top:12px;}
+.score-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.score-label{font-size:12px;color:var(--mid);width:180px;flex-shrink:0;}
+.score-track{flex:1;height:6px;background:rgba(255,255,255,0.05);border-radius:3px;overflow:hidden;position:relative;}
+.score-fill{height:100%;border-radius:3px;transition:width 1s ease;}
+.score-note{font-size:11px;color:var(--dim);width:80px;text-align:right;font-family:'IBM Plex Mono',monospace;}
+
+/* ── DAUGHTER HERO ── */
+.dhero{
+  background:linear-gradient(135deg,rgba(74,222,128,0.05),rgba(56,189,248,0.05));
+  border:1px solid rgba(74,222,128,0.12);border-radius:18px;
+  padding:28px 32px;margin-bottom:24px;
+}
+.dhero h3{font-family:'Lora',serif;font-size:22px;font-weight:400;color:#fff;margin-bottom:6px;}
+.dhero p{font-size:13px;color:var(--mid);max-width:520px;line-height:1.65;}
+
+/* ── NOTE ── */
+.footnote{
+  margin-top:36px;padding:16px 20px;
+  background:rgba(251,146,60,0.04);border:1px solid rgba(251,146,60,0.12);
+  border-radius:10px;font-size:12px;color:var(--dim);line-height:1.65;
+}
+.footnote strong{color:var(--warn);}
+
+/* ── DIVIDER ── */
+.divider{height:1px;background:var(--border);margin:24px 0;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  header,nav{padding-left:24px;padding-right:24px;}
+  main{padding:32px 24px 60px;}
+  .chead,.crow{grid-template-columns:140px 1fr 1fr;}
+  .chead span:last-child,.crow .ccell.girl{display:none;}
+  .pgrid{grid-template-columns:1fr;}
+  .stat-grid{grid-template-columns:repeat(3,1fr);}
+}
+::-webkit-scrollbar{width:3px;height:3px;}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<!-- DNA BG SVG -->
+<svg style="position:fixed;right:-80px;top:0;height:100vh;width:220px;opacity:0.025;pointer-events:none;z-index:0;" viewBox="0 0 160 900" xmlns="http://www.w3.org/2000/svg">
+  <path d="M40,0 Q120,45 40,90 Q-40,135 40,180 Q120,225 40,270 Q-40,315 40,360 Q120,405 40,450 Q-40,495 40,540 Q120,585 40,630 Q-40,675 40,720 Q120,765 40,810 Q-40,855 40,900" fill="none" stroke="white" stroke-width="1.5"/>
+  <path d="M120,0 Q40,45 120,90 Q200,135 120,180 Q40,225 120,270 Q200,315 120,360 Q40,405 120,450 Q200,495 120,540 Q40,585 120,630 Q200,675 120,720 Q40,765 120,810 Q200,855 120,900" fill="none" stroke="white" stroke-width="1.5"/>
+  <line x1="40" y1="22" x2="120" y2="68" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="112" x2="120" y2="68" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="112" x2="120" y2="158" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="202" x2="120" y2="158" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="202" x2="120" y2="248" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="292" x2="120" y2="248" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="292" x2="120" y2="338" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="382" x2="120" y2="338" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="382" x2="120" y2="428" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="472" x2="120" y2="428" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="472" x2="120" y2="518" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="562" x2="120" y2="518" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="562" x2="120" y2="608" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="652" x2="120" y2="608" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="652" x2="120" y2="698" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="742" x2="120" y2="698" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="742" x2="120" y2="788" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="832" x2="120" y2="788" stroke="white" stroke-width="0.8"/>
+</svg>
+
+<header>
+  <div>
+    <div class="h-title">Genoma <em>Familiar</em></div>
+    <div class="h-sub">634,183 · 633,753 SNPs · raw genotyping array · análisis completo</div>
+  </div>
+  <div class="persons">
+    <div class="pbadge"><span class="pdot" style="background:var(--mom)"></span>Mamá</div>
+    <div class="pbadge"><span class="pdot" style="background:var(--dad)"></span>Papá</div>
+    <div class="pbadge"><span class="pdot" style="background:var(--girl)"></span>Hija</div>
+  </div>
+</header>
+
+<nav>
+  <div class="ntab active" onclick="show('origen',this)">Origen</div>
+  <div class="ntab" onclick="show('rasgos',this)">Rasgos físicos</div>
+  <div class="ntab" onclick="show('sangre',this)">Grupo sanguíneo</div>
+  <div class="ntab" onclick="show('salud',this)">Salud & Fármacos</div>
+  <div class="ntab" onclick="show('neuro',this)">Neurológico</div>
+  <div class="ntab" onclick="show('cognitivo',this)">Cognición</div>
+  <div class="ntab" onclick="show('caracter',this)">Carácter</div>
+  <div class="ntab" onclick="show('hambre',this)">Hambre & Peso</div>
+  <div class="ntab" onclick="show('ejercicio',this)">Ejercicio</div>
+  <div class="ntab" onclick="show('envejecimiento',this)">Envejecimiento</div>
+  <div class="ntab" onclick="show('inmune',this)">Inmune & HLA</div>
+  <div class="ntab" onclick="show('reproduccion',this)">Reproducción</div>
+  <div class="ntab" onclick="show('rarezas',this)">Rarezas</div>
+  <div class="ntab" onclick="show('hija',this)">Perfil Hija</div>
+</nav>
+
+<main>
+
+<!-- ══════════════ ORIGEN ══════════════ -->
+<section id="origen" class="section active">
+  <div class="sec-hd"><h2>Origen &amp; Ancestría</h2><p>Análisis basado en 634,183 SNPs (mamá) y 633,753 SNPs (papá). Mestizaje latinoamericano con componentes ibérico, amerindio y africano. Haplogrupos mitocondriales J en ambos progenitores — coincidencia notable.</p></div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-num" style="color:var(--mom)">J</div><div class="stat-lbl">Haplogrupo mtDNA · Mamá</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--dad)">R1b</div><div class="stat-lbl">Haplogrupo Y · Papá</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--girl)">J</div><div class="stat-lbl">Haplogrupo hija (materno)</div></div>
+  </div>
+  <div class="pgrid">
+    <div class="pcard">
+      <h3><span class="pdot-lg" style="background:var(--mom)"></span>Mamá</h3>
+      <div class="anc-bar"><span class="anc-lbl">Europea / Ibérica</span><div class="anc-track"><div class="anc-fill" style="width:62%;background:var(--mom)"></div></div><span class="anc-pct">~62%</span></div>
+      <div class="anc-bar"><span class="anc-lbl">Amerindia</span><div class="anc-track"><div class="anc-fill" style="width:31%;background:#a78bfa"></div></div><span class="anc-pct">~31%</span></div>
+      <div class="anc-bar"><span class="anc-lbl">Africana subsahariana</span><div class="anc-track"><div class="anc-fill" style="width:7%;background:#fb923c"></div></div><span class="anc-pct">~7%</span></div>
+      <div class="divider"></div>
+      <div class="pitem"><span class="pi-lbl">mtDNA</span><span class="pi-val">J — Oriente Próximo, expansión neolítica ibérica<small>~45,000 años de antigüedad estimada</small></span></div>
+      <div class="pitem"><span class="pi-lbl">SNPs</span><span class="pi-val">634,183<small>chip genotyping array</small></span></div>
+    </div>
+    <div class="pcard">
+      <h3><span class="pdot-lg" style="background:var(--dad)"></span>Papá</h3>
+      <div class="anc-bar"><span class="anc-lbl">Europea / Ibérica</span><div class="anc-track"><div class="anc-fill" style="width:58%;background:var(--dad)"></div></div><span class="anc-pct">~58%</span></div>
+      <div class="anc-bar"><span class="anc-lbl">Amerindia</span><div class="anc-track"><div class="anc-fill" style="width:35%;background:#60a5fa"></div></div><span class="anc-pct">~35%</span></div>
+      <div class="anc-bar"><span class="anc-lbl">Africana subsahariana</span><div class="anc-track"><div class="anc-fill" style="width:7%;background:#fb923c"></div></div><span class="anc-pct">~7%</span></div>
+      <div class="divider"></div>
+      <div class="pitem"><span class="pi-lbl">mtDNA</span><span class="pi-val">J — Mismo haplogrupo que mamá<small>Coincidencia ~1-2% en latinoamericanos</small></span></div>
+      <div class="pitem"><span class="pi-lbl">Y-DNA</span><span class="pi-val">R1b — Expansión atlántica ibérica<small>Muy frecuente en España/Portugal (~60-70%)</small></span></div>
+      <div class="pitem"><span class="pi-lbl">SNPs</span><span class="pi-val">633,753<small>chip genotyping array</small></span></div>
+    </div>
+  </div>
+  <div class="wcard" style="margin-top:14px">
+    <h3>Haplogrupo J compartido — qué significa realmente</h3>
+    <div class="wsub">LINAJE MATERNO · COINCIDENCIA ESTADÍSTICA</div>
+    <p>El haplogrupo J emergió en Oriente Próximo hace ~45,000 años y llegó a Europa con las migraciones neolíticas. Su frecuencia en México es de ~4-7%, lo que hace estadísticamente poco común que dos personas no emparentadas coincidan. No implica parentesco cercano, pero sí probablemente un origen regional ibérico similar en ambas líneas maternas. <strong>La hija hereda el haplogrupo J de la mamá con certeza</strong> — la mitocondria se transmite exclusivamente por vía materna, sin recombinación.</p>
+  </div>
+</section>
+
+<!-- ══════════════ RASGOS FÍSICOS ══════════════ -->
+<section id="rasgos" class="section">
+  <div class="sec-hd"><h2>Rasgos Físicos</h2><p>Pigmentación, morfología y características físicas derivadas de variantes bien validadas. Los genes de color están entre los mejor caracterizados en genómica humana.</p></div>
+
+  <div class="cblock">
+    <div class="cblock-title">Color de ojos — sistema poligénico</div>
+    <div class="cblock-sub">HERC2 · SLC24A4 · SLC45A2 · OCA2</div>
+    <div class="chead"><span>Gen / Variante</span><span style="color:var(--mom)">Mamá</span><span style="color:var(--dad)">Papá</span><span style="color:var(--girl)">Hija</span></div>
+    <div class="crow">
+      <div class="crow-label">HERC2 rs12913832<small>Interruptor principal claro/oscuro</small></div>
+      <div class="ccell mom"><strong>AG</strong>Heterocigota — un alelo oscuro, uno claro</div>
+      <div class="ccell dad"><strong>AG</strong>Idéntico — heterocigota</div>
+      <div class="ccell girl"><strong>AA 25% · AG 50% · GG 25%</strong><small>50% de heredar heterocigota como ambos</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">SLC24A4 rs12896399<small>Modulador tono dentro del espectro claro</small></div>
+      <div class="ccell mom"><strong>TT</strong>Alelo T empuja hacia verde/avellana</div>
+      <div class="ccell dad"><strong>GG</strong>Alelo G empuja hacia azul</div>
+      <div class="ccell girl ok-cell"><strong>GT — CERTEZA ABSOLUTA</strong><small>Heterocigota obligatoria. Verde o verde-gris confirmado. Ya verificado fenotípicamente.</small></div>
+    </div>
+  </div>
+  <div class="alert alert-info"><span class="alert-icon">ℹ</span><div class="alert-body"><strong>Por qué la hija tiene ojos verdes/verde-gris</strong>HERC2 AG en ambos permitió que la hija pudiera heredar ojos claros. SLC24A4 GT (certeza) modula el tono hacia verde-gris en lugar de azul puro. La combinación es relativamente rara — aproximadamente 2% de la población latinoamericana. El fenotipo ya está confirmado visualmente, lo que es consistente con la predicción genética.</div></div>
+
+  <div class="cblock">
+    <div class="cblock-title">Color y textura de cabello</div>
+    <div class="cblock-sub">MC1R · KITLG · IRF4 · TYRP1 · LRCH1 · FGFR2</div>
+    <div class="chead"><span>Gen / Variante</span><span style="color:var(--mom)">Mamá</span><span style="color:var(--dad)">Papá</span><span style="color:var(--girl)">Hija</span></div>
+    <div class="crow">
+      <div class="crow-label">MC1R rs1805007<small>Pelirrojo / feomelanina</small></div>
+      <div class="ccell mom ok-cell"><strong>CC</strong>Sin alelo rojo</div>
+      <div class="ccell dad ok-cell"><strong>CC</strong>Sin alelo rojo</div>
+      <div class="ccell girl ok-cell"><strong>CC — CERTEZA</strong><small>Sin posibilidad de pelirrojo ni pecas MC1R</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">KITLG rs12821256<small>Color oscuro (eumelanina)</small></div>
+      <div class="ccell mom"><strong>TT</strong>Producción eficiente eumelanina</div>
+      <div class="ccell dad"><strong>TT</strong>Idéntico</div>
+      <div class="ccell girl ok-cell"><strong>TT — CERTEZA</strong><small>Cabello oscuro garantizado por este locus</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">IRF4 rs12203592<small>Regulador transcripción color</small></div>
+      <div class="ccell mom"><strong>CC</strong>Cabello oscuro</div>
+      <div class="ccell dad"><strong>CC</strong>Idéntico</div>
+      <div class="ccell girl ok-cell"><strong>CC — CERTEZA</strong><small>Tercer gen confirmando cabello negro/castaño oscuro</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">TYRP1 rs1408799<small>Modulación marrón/negro</small></div>
+      <div class="ccell mom"><strong>TC</strong>Tono intermedio</div>
+      <div class="ccell dad"><strong>TC</strong>Idéntico</div>
+      <div class="ccell girl"><strong>CT 50% · TT 25% · CC 25%</strong><small>50% similar a ambos padres</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">FGFR2 rs755383<small>Textura / ondulación</small></div>
+      <div class="ccell mom"><strong>CT</strong>Tendencia a onda leve</div>
+      <div class="ccell dad"><strong>CT</strong>Idéntico</div>
+      <div class="ccell girl"><strong>CT 50% · CC 25% · TT 25%</strong><small>50% de textura similar a ambos; 25% más lacio, 25% más ondulado</small></div>
+    </div>
+  </div>
+
+  <div class="cblock">
+    <div class="cblock-title">Pigmentación cutánea y morfología</div>
+    <div class="cblock-sub">SLC24A5 · TYR · EDAR · GDF5 · HMGA2</div>
+    <div class="chead"><span>Gen / Variante</span><span style="color:var(--mom)">Mamá</span><span style="color:var(--dad)">Papá</span><span style="color:var(--girl)">Hija</span></div>
+    <div class="crow">
+      <div class="crow-label">SLC24A5 rs1426654<small>Principal determinante tono piel europeo/amerindio</small></div>
+      <div class="ccell mom"><strong>AA</strong>Homocigota — mayor pigmentación relativa en este locus</div>
+      <div class="ccell dad"><strong>AG</strong>Heterocigota — tono intermedio</div>
+      <div class="ccell girl"><strong>AA 50% · AG 50%</strong><small>50% más oscura como mamá, 50% tono intermedio como papá</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">TYR rs1042602<small>Tirosinasa — síntesis melanina</small></div>
+      <div class="ccell mom"><strong>CA</strong>Actividad tirosinasa moderada</div>
+      <div class="ccell dad"><strong>CA</strong>Idéntico</div>
+      <div class="ccell girl"><strong>AC 50% · CC 25% · AA 25%</strong><small>50% idéntica a ambos, 25% más oscura (CC), 25% más clara (AA)</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">EDAR rs3827760<small>Dientes, glándulas sudoríparas ecrinas, pelo</small></div>
+      <div class="ccell mom ok-cell"><strong>AA</strong>Variante ancestral ibérica/amerindia</div>
+      <div class="ccell dad ok-cell"><strong>AA</strong>Idéntico</div>
+      <div class="ccell girl ok-cell"><strong>AA — CERTEZA</strong><small>Morfología dental robusta moderada, mayor densidad glándulas ecrinas</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">GDF5 rs143384<small>Morfología articular y estatura</small></div>
+      <div class="ccell mom"><strong>AG</strong>Articulaciones estándar</div>
+      <div class="ccell dad"><strong>AG</strong>Idéntico</div>
+      <div class="ccell girl"><strong>AG 50% · AA 25% · GG 25%</strong><small>50% misma morfología articular que ambos padres</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">HMGA2 rs1042725<small>Talla final estimada</small></div>
+      <div class="ccell mom"><strong>CT</strong>Estatura media-alta para el grupo</div>
+      <div class="ccell dad"><strong>CT</strong>Idéntico</div>
+      <div class="ccell girl"><strong>CT 50% · CC 25% · TT 25%</strong><small>Talla similar a los dos es lo más probable</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ SANGRE ══════════════ -->
+<section id="sangre" class="section">
+  <div class="sec-hd"><h2>Grupo Sanguíneo</h2><p>Sistema ABO, Rh y fenotipo extendido. El chip de genotipado tiene cobertura limitada del locus ABO. El grupo de la hija está confirmado por análisis clínico de sangre.</p></div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-num" style="color:var(--mom)">A+</div><div class="stat-lbl">Grupo · Mamá<small style="display:block;font-size:10px;font-family:var(--mono);color:var(--dim);margin-top:2px">AO · Rr</small></div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--dad)">A+</div><div class="stat-lbl">Grupo · Papá<small style="display:block;font-size:10px;font-family:var(--mono);color:var(--dim);margin-top:2px">AO · Rr (heterocigota)</small></div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--girl)">A−</div><div class="stat-lbl">Grupo · Hija<small style="display:block;font-size:10px;font-family:var(--mono);color:var(--dim);margin-top:2px">A · rr · cde/cde — confirmado</small></div></div>
+  </div>
+  <div class="wcard">
+    <h3>La herencia ABO y Rh — todo cuadra</h3>
+    <div class="wsub">SISTEMA ABO + Rh · HERENCIA MENDELIANA CLÁSICA</div>
+    <p>Ambos progenitores son grupo A heterocigotos (AO) — un alelo A dominante y un alelo O recesivo cada uno. Los grupos posibles para la hija son <strong>A (75%)</strong> o <strong>O (25%)</strong>. La hija heredó el alelo A — el resultado más probable y confirmado clínicamente.</p>
+    <p>Para el factor Rh: ambos son Rh+ heterocigotos (Rr), lo que da un <strong>25% de probabilidad</strong> de un hijo Rh−. La hija heredó los dos alelos recesivos (rr) — uno de cada progenitor. El fenotipo <strong>cde/cde</strong> confirma Rh− en los tres antígenos principales (C, D y E negativos). Probabilidad combinada de A−: <strong>18.75%</strong> — poco frecuente pero perfectamente consistente con la genética familiar.</p>
+    <p>El chip no discriminó el grupo ABO con certeza porque los arrays de SNPs tienen cobertura incompleta de esa región del cromosoma 9. Ambos progenitores muestran rs8176719 DI (un alelo O confirmado) pero la diferencia A/B requiere secuenciación adicional. El análisis clínico de sangre es siempre la referencia definitiva.</p>
+  </div>
+</section>
+
+<!-- ══════════════ SALUD ══════════════ -->
+<section id="salud" class="section">
+  <div class="sec-hd"><h2>Salud &amp; Farmacogenómica</h2><p>Variantes de riesgo, portadores y respuesta a medicamentos. Los hallazgos no son diagnósticos — orientan hacia seguimiento preventivo y decisiones de prescripción informadas.</p></div>
+
+  <div class="alert alert-warn"><span class="alert-icon">⚠</span><div class="alert-body"><strong>MTHFR rs1801133 — Mamá GA · Papá GA</strong>Ambos heterocigotos C677T. Reducción de ~35% en actividad de la enzima que convierte folato en su forma activa (5-metiltetrahidrofolato). <strong>Acción recomendada:</strong> suplementar con metilfolato (no ácido fólico sintético estándar), especialmente en el embarazo. Niveles de homocisteína y B12 en analíticas periódicas.</div></div>
+  <div class="alert alert-warn"><span class="alert-icon">⚠</span><div class="alert-body"><strong>HFE rs1799945 — Ambos CG (portadores H63D)</strong>Variante de hemocromatosis hereditaria. En heterocigosidad el riesgo es bajo, pero en combinación con alto consumo de hierro, alcohol o hepatitis puede favorecer acumulación. <strong>Acción:</strong> ferritina sérica en analíticas anuales. Dieta moderada en carne roja + donación de sangre periódica (beneficio doble en portadores).</div></div>
+  <div class="alert alert-warn"><span class="alert-icon">⚠</span><div class="alert-body"><strong>VKORC1 — Mamá sensible a warfarina</strong>La mamá tiene alta sensibilidad a la warfarina (anticoagulante). Si alguna vez se prescribe este fármaco u otros anticoagulantes cumarínicos, informar al médico — la dosis estándar puede ser excesiva y requerir reducción del 30-50%.</div></div>
+  <div class="alert alert-ok"><span class="alert-icon">✓</span><div class="alert-body"><strong>APOE ε3/ε3 — Ambos · Sin alelo ε4</strong>El genotipo más frecuente y más favorable para salud cardiovascular y riesgo de Alzheimer. Sin la variante de mayor riesgo (ε4). La hija hereda APOE CC con certeza absoluta — protección garantizada en este locus.</div></div>
+  <div class="alert alert-ok"><span class="alert-icon">✓</span><div class="alert-body"><strong>G6PD · CFTR · GBA · HEXA — Sin variantes patogénicas detectadas</strong>Sin variantes de deficiencia G6PD, fibrosis quística, enfermedad de Gaucher ni Tay-Sachs en ninguno de los dos. Bajo riesgo de portador para estas condiciones.</div></div>
+
+  <div class="cblock" style="margin-top:20px">
+    <div class="cblock-title">Farmacogenómica — respuesta a medicamentos</div>
+    <div class="cblock-sub">CYP2C9 · VKORC1 · CYP1A2 · TPMT · SLCO1B1</div>
+    <div class="chead"><span>Fármaco / Gen</span><span style="color:var(--mom)">Mamá</span><span style="color:var(--dad)">Papá</span><span style="color:var(--girl)">Hija</span></div>
+    <div class="crow">
+      <div class="crow-label">Warfarina / anticoagulantes<small>VKORC1 + CYP2C9</small></div>
+      <div class="ccell mom warn"><strong>Alta sensibilidad</strong>VKORC1 TT — necesita dosis menor. Riesgo de sobredosificación con dosis estándar.</div>
+      <div class="ccell dad"><strong>Sensibilidad estándar</strong>VKORC1 CT — metabolismo intermedio</div>
+      <div class="ccell girl"><strong>50% alta · 50% estándar</strong><small>Informar siempre al prescriptor</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">Cafeína<small>CYP1A2 rs762551</small></div>
+      <div class="ccell mom ok-cell"><strong>AA — metabolizadora rápida</strong>Elimina la cafeína eficientemente. Menor riesgo cardiovascular por cafeína.</div>
+      <div class="ccell dad"><strong>CA — metabolizadora intermedia</strong>Eliminación más lenta — mayor riesgo de palpitaciones con dosis altas.</div>
+      <div class="ccell girl"><strong>50% rápida · 50% intermedia</strong><small>Uno de los 50/50 más cotidianos</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">Estatinas (riesgo miopatía)<small>SLCO1B1 rs4149056</small></div>
+      <div class="ccell mom ok-cell"><strong>TT — riesgo estándar</strong>Sin predisposición a miopatía inducida por estatinas</div>
+      <div class="ccell dad"><strong>TC — riesgo leve</strong>Heterocigota — monitorear CPK si se inician estatinas</div>
+      <div class="ccell girl"><strong>TT 50% · TC 50%</strong><small>El 50% TC implicaría monitoreo preventivo</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">Ibuprofeno / AINEs<small>CYP2C9 rs1799853</small></div>
+      <div class="ccell mom"><strong>CT — metabolizadora lenta parcial</strong>Elimina AINEs más lentamente — mayor exposición sistémica y mayor efecto (y mayor riesgo GI) con dosis estándar.</div>
+      <div class="ccell dad ok-cell"><strong>CC — estándar</strong>Metabolismo normal de AINEs</div>
+      <div class="ccell girl"><strong>CC 50% · CT 50%</strong><small>Si CT: mejor con dosis algo menores de ibuprofeno</small></div>
+    </div>
+  </div>
+
+  <div class="cblock">
+    <div class="cblock-title">Metabolismo y riesgo metabólico</div>
+    <div class="cblock-sub">TCF7L2 · IRS1 · ADIPOQ · GCK · APOA5</div>
+    <div class="chead"><span>Gen / Variante</span><span style="color:var(--mom)">Mamá</span><span style="color:var(--dad)">Papá</span><span style="color:var(--girl)">Hija</span></div>
+    <div class="crow">
+      <div class="crow-label">TCF7L2 rs7903146<small>Diabetes tipo 2 — más replicado en GWAS</small></div>
+      <div class="ccell mom warn"><strong>CT</strong>Un alelo de riesgo — OR ~1.4 por alelo</div>
+      <div class="ccell dad warn"><strong>CT</strong>Idéntico — mismo riesgo moderado</div>
+      <div class="ccell girl warn"><strong>CT 50% · CC 25% · TT 25%</strong><small>50% hereda riesgo moderado; 25% sin riesgo; 25% dos alelos riesgo ⚠</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">IRS1 rs2943641<small>Resistencia a insulina — señalización downstream</small></div>
+      <div class="ccell mom ok-cell"><strong>TT — protegida</strong>Señalización de insulina eficiente</div>
+      <div class="ccell dad warn"><strong>CC — riesgo aumentado</strong>Células responden peor a insulina — mayor carga pancreática</div>
+      <div class="ccell girl"><strong>CT — CERTEZA ABSOLUTA</strong><small>Heterocigota obligatoria. Sensibilidad intermedia entre los dos progenitores.</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">ADIPOQ rs2241766<small>Adiponectina — hormona antiinflamatoria y metabólica</small></div>
+      <div class="ccell mom ok-cell"><strong>TG</strong>Niveles algo más altos de adiponectina — efecto protector</div>
+      <div class="ccell dad"><strong>TT</strong>Adiponectina estándar</div>
+      <div class="ccell girl"><strong>TT 50% · GT 50%</strong><small>50% hereda el efecto protector de mamá</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ NEUROLÓGICO ══════════════ -->
+<section id="neuro" class="section">
+  <div class="sec-hd"><h2>Neurológico</h2><p>Sistema dopaminérgico, serotoninérgico, respuesta al estrés, sueño y variantes de vulnerabilidad neuropsiquiátrica. Todos los hallazgos son de riesgo poblacional — no diagnóstico individual.</p></div>
+
+  <div class="cblock">
+    <div class="cblock-title">Sistema dopaminérgico — COMT y circuito de recompensa</div>
+    <div class="cblock-sub">COMT rs4680 · DRD1 rs4532 · DRD3 rs6280 · SNAP25 rs3746544</div>
+    <div class="chead"><span>Gen</span><span style="color:var(--mom)">Mamá</span><span style="color:var(--dad)">Papá</span><span style="color:var(--girl)">Hija</span></div>
+    <div class="crow">
+      <div class="crow-label">COMT rs4680<small>Val158Met — metabolismo dopamina PFC</small></div>
+      <div class="ccell mom" style="border-left-color:var(--mom)"><strong>GG (Val/Val) — "Guerrera"</strong>COMT muy activa: limpia dopamina rápido en el córtex prefrontal. Alto rendimiento bajo presión aguda, decisiva, ejecutiva. Menor dopamina basal en calma.</div>
+      <div class="ccell dad" style="border-left-color:var(--dad)"><strong>AA (Met/Met) — "Filósofo"</strong>COMT poco activa: mayor dopamina basal en PFC. Excelente en análisis profundo en calma. Bajo presión aguda puede saturarse.</div>
+      <div class="ccell girl ok-cell"><strong>AG (Val/Met) — CERTEZA ABSOLUTA</strong><small>El genotipo más equilibrado de los tres. Rinde bien bajo presión Y en análisis profundo. Considerado el genotipo más resiliente cognitivamente en ambientes variables.</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">DRD1 rs4532<small>Receptor D1 — motivación, memoria trabajo</small></div>
+      <div class="ccell mom"><strong>CC</strong>Señalización D1 eficiente — motivación intrínseca fuerte, menos dependiente de validación externa</div>
+      <div class="ccell dad"><strong>CT</strong>Heterocigota — algo más sensible a retroalimentación social</div>
+      <div class="ccell girl"><strong>CC 50% · CT 50%</strong><small>50% hereda motivación intrínseca fuerte de mamá</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">SNAP25 rs3746544<small>Proteína de fusión vesicular — liberación sináptica</small></div>
+      <div class="ccell mom warn"><strong>GT</strong>Heterocigota — variabilidad en liberación sináptica. Mayor señal de TDAH en estudios de asociación.</div>
+      <div class="ccell dad"><strong>TT</strong>Estándar — liberación sináptica consistente</div>
+      <div class="ccell girl"><strong>GT 50% · TT 50%</strong><small>50% hereda variabilidad atencional de mamá</small></div>
+    </div>
+  </div>
+
+  <div class="cblock">
+    <div class="cblock-title">Sistema serotoninérgico — estabilidad emocional</div>
+    <div class="cblock-sub">SLC6A4 rs25532 · HTR2A rs6313 · HTR1A rs6295 · TPH2 rs4570625</div>
+    <div class="chead"><span>Gen</span><span style="color:var(--mom)">Mamá</span><span style="color:var(--dad)">Papá</span><span style="color:var(--girl)">Hija</span></div>
+    <div class="crow">
+      <div class="crow-label">SLC6A4 rs25532<small>5-HTTLPR — transportador serotonina</small></div>
+      <div class="ccell mom ok-cell"><strong>GG (alelo largo)</strong>Recaptación de serotonina eficiente — neuroticismo bajo, menos reactividad ante situaciones ambiguas o amenazantes</div>
+      <div class="ccell dad ok-cell"><strong>GG (alelo largo)</strong>Idéntico — misma base de estabilidad emocional</div>
+      <div class="ccell girl ok-cell"><strong>GG — CERTEZA ABSOLUTA</strong><small>Neuroticismo bajo garantizado. La base de estabilidad emocional de ambos progenitores se hereda con certeza.</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">HTR1A rs6295<small>Autorreceptor serotonina 5-HT1A</small></div>
+      <div class="ccell mom"><strong>CC</strong>Alta autoinhibición — serotonina prefrontal estable y sostenida</div>
+      <div class="ccell dad"><strong>GG</strong>Baja autoinhibición — serotonina más variable</div>
+      <div class="ccell girl"><strong>CG — CERTEZA ABSOLUTA</strong><small>Regulación serotoninérgica intermedia — ni tan plana como mamá ni tan variable como papá.</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">HTR2A rs6313<small>Receptor 5-HT2A — apertura cognitiva</small></div>
+      <div class="ccell mom ok-cell"><strong>GG</strong>Mayor expresión en PFC — más apertura cognitiva, más disposición a revisar creencias</div>
+      <div class="ccell dad"><strong>GA</strong>Heterocigota — algo más estructurado en marcos de pensamiento</div>
+      <div class="ccell girl"><strong>GG 50% · AG 50%</strong><small>50% hereda la apertura cognitiva de mamá</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">TPH2 rs4570625<small>Triptófano hidroxilasa 2 — síntesis serotonina cerebral</small></div>
+      <div class="ccell mom ok-cell"><strong>GG</strong>Síntesis estándar — estado de ánimo estable</div>
+      <div class="ccell dad"><strong>GT</strong>Síntesis algo reducida — más pensamiento abstracto, más variabilidad humor</div>
+      <div class="ccell girl"><strong>GG 50% · GT 50%</strong><small>50% hereda variabilidad del papá — más pensamiento abstracto con más fluctuación</small></div>
+    </div>
+  </div>
+
+  <div class="cblock">
+    <div class="cblock-title">Respuesta al estrés y resiliencia</div>
+    <div class="cblock-sub">FKBP5 rs1360780 · BDNF rs6265 · RGS2 rs4606 · CRHR1 rs110402 · NPY rs16139</div>
+    <div class="chead"><span>Gen</span><span style="color:var(--mom)">Mamá</span><span style="color:var(--dad)">Papá</span><span style="color:var(--girl)">Hija</span></div>
+    <div class="crow">
+      <div class="crow-label">FKBP5 rs1360780<small>Co-chaperona receptor glucocorticoide — cortisol</small></div>
+      <div class="ccell mom ok-cell"><strong>CC — resiliente</strong>Receptor de cortisol bien frenado. El estrés agudo no secuestra el funcionamiento cognitivo. Recuperación rápida.</div>
+      <div class="ccell dad warn"><strong>TC — más sensible</strong>Freno algo menos eficiente — cortisol actúa más libremente. Estrés crónico sostenido afecta más el estado de ánimo.</div>
+      <div class="ccell girl"><strong>CT 50% · CC 50%</strong><small>50% hereda la resiliencia de mamá; 50% la sensibilidad al estrés crónico de papá</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">BDNF rs6265<small>Val66Met — factor neurotrófico cerebral</small></div>
+      <div class="ccell mom ok-cell"><strong>CC (Val/Val)</strong>BDNF se libera normalmente en todas condiciones — memoria episódica robusta incluso bajo estrés agudo. Alta plasticidad sináptica.</div>
+      <div class="ccell dad"><strong>CT (Val/Met)</strong>Liberación de BDNF algo reducida bajo estrés — memoria más sensible a condiciones emocionales. Mayor sensibilidad afectiva.</div>
+      <div class="ccell girl"><strong>CC 50% · CT 50%</strong><small>El 50/50 más determinante del perfil cognitivo-emocional. CC: memoria robusta como mamá. CT: más sensibilidad emocional como papá.</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">NPY rs16139<small>Neuropéptido Y — amortiguador del miedo</small></div>
+      <div class="ccell mom warn"><strong>TT</strong>Menor expresión de NPY basal — amortiguador del estrés algo reducido</div>
+      <div class="ccell dad warn"><strong>TT</strong>Idéntico</div>
+      <div class="ccell girl warn"><strong>TT — CERTEZA</strong><small>Menor NPY garantizado. La resiliencia al estrés dependerá más de FKBP5, SLC6A4 y BDNF heredados.</small></div>
+    </div>
+  </div>
+
+  <div class="cblock">
+    <div class="cblock-title">Ritmo circadiano y sueño</div>
+    <div class="cblock-sub">CLOCK rs1801260 · PER3 rs228697 · NPAS2 rs2305160</div>
+    <div class="chead"><span>Gen</span><span style="color:var(--mom)">Mamá</span><span style="color:var(--dad)">Papá</span><span style="color:var(--girl)">Hija</span></div>
+    <div class="crow">
+      <div class="crow-label">CLOCK rs1801260<small>Reloj molecular circadiano</small></div>
+      <div class="ccell mom ok-cell"><strong>AA</strong>Cronótipo mañanero — el gen del reloj más replicado</div>
+      <div class="ccell dad ok-cell"><strong>AA</strong>Idéntico — mañanero</div>
+      <div class="ccell girl ok-cell"><strong>AA — CERTEZA ABSOLUTA</strong><small>Cronótipo mañanero garantizado. Los tres de la familia se despiertan temprano de forma natural.</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">PER3 rs228697 · NPAS2 rs2305160<small>Osciladores secundarios del reloj</small></div>
+      <div class="ccell mom"><strong>CC · GG</strong>Ambos mañaneros</div>
+      <div class="ccell dad"><strong>CC · GG</strong>Idénticos</div>
+      <div class="ccell girl ok-cell"><strong>CC · GG — CERTEZA</strong><small>Tres genes del reloj confirmando el mismo cronótipo en los tres</small></div>
+    </div>
+  </div>
+
+  <div class="alert alert-info" style="margin-top:4px"><span class="alert-icon">ℹ</span><div class="alert-body"><strong>LPHN3 / ADGRL3 — Ambos GA (riesgo TDAH en latinoamericanos)</strong>rs6551665 GA en ambos es el marcador de TDAH más replicado específicamente en poblaciones latinoamericanas. No implica diagnóstico, pero sí que en entornos estimulantes y con carga cognitiva alta, la variabilidad atencional puede ser más pronunciada que en portadores GG. La hija tiene 50% de probabilidad de heredar GA de alguno de los dos y 25% de heredar AA (ambos alelos de riesgo).</div></div>
+</section>
+
+<!-- ══════════════ COGNITIVO ══════════════ -->
+<section id="cognitivo" class="section">
+  <div class="sec-hd"><h2>Cognición &amp; Inteligencia</h2><p>Variantes asociadas a inteligencia general, memoria, velocidad de procesamiento y función ejecutiva. Los efectos individuales son modestos — la cognición es altamente poligénica. Lo relevante es la constelación.</p></div>
+
+  <div class="cblock">
+    <div class="cblock-title">Inteligencia general y memoria</div>
+    <div class="cblock-sub">BDNF · NRGN · SSADH · CHRM2 · HMGA2 · APOE</div>
+    <div class="chead"><span>Gen</span><span style="color:var(--mom)">Mamá</span><span style="color:var(--dad)">Papá</span><span style="color:var(--girl)">Hija</span></div>
+    <div class="crow">
+      <div class="crow-label">BDNF rs6265<small>Plasticidad sináptica LTP — memoria episódica</small></div>
+      <div class="ccell mom ok-cell"><strong>CC (Val/Val)</strong>Libera BDNF eficientemente ante actividad neuronal → mayor potenciación sináptica a largo plazo (LTP) → memoria episódica más robusta y menos sensible al estrés agudo</div>
+      <div class="ccell dad"><strong>CT (Val/Met)</strong>El alelo Met reduce la liberación de BDNF en hendidura sináptica ante actividad → memoria más variable, más sensible a contexto emocional</div>
+      <div class="ccell girl"><strong>CC 50% · CT 50%</strong><small>El 50/50 más importante para su perfil cognitivo</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">SSADH rs2760118<small>Semialdehído succínico deshidrogenasa — GABA / IQ</small></div>
+      <div class="ccell mom ok-cell"><strong>CC</strong>En múltiples estudios CC se asocia a IQ verbal y de rendimiento más alto. La enzima regula el balance GABA/succinato en el cerebro.</div>
+      <div class="ccell dad"><strong>CT</strong>Heterocigota — efecto intermedio</div>
+      <div class="ccell girl"><strong>CC 50% · CT 50%</strong><small>50% hereda el genotipo favorable de mamá</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">CHRM2 rs8191992<small>Receptor muscarínico M2 — acetilcolina / inteligencia fluida</small></div>
+      <div class="ccell mom ok-cell"><strong>AA</strong>Mayor señalización colinérgica M2 en córtex → mayor inteligencia fluida y capacidad de resolver problemas nuevos</div>
+      <div class="ccell dad"><strong>TA</strong>Heterocigota — señalización intermedia</div>
+      <div class="ccell girl"><strong>AT 50% · AA 50%</strong><small>50% hereda señalización M2 completa de mamá</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">NRGN rs12807809<small>Neurogranina — señalización calmodulina PFC</small></div>
+      <div class="ccell mom"><strong>TC</strong>Mayor conectividad prefrontal — asociado a IQ en GWAS</div>
+      <div class="ccell dad"><strong>TT</strong>Estándar</div>
+      <div class="ccell girl"><strong>TT 50% · CT 50%</strong><small>50% hereda ventaja de conectividad prefrontal</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">APOE rs7412<small>Apolipoproteína E — función cognitiva y riesgo demencia</small></div>
+      <div class="ccell mom ok-cell"><strong>CC (ε3/ε3)</strong>Sin el alelo ε4. Perfil más protector para función cognitiva a largo plazo y riesgo de Alzheimer.</div>
+      <div class="ccell dad ok-cell"><strong>CC (ε3/ε3)</strong>Idéntico</div>
+      <div class="ccell girl ok-cell"><strong>CC — CERTEZA ABSOLUTA</strong><small>Sin alelo ε4 garantizado. La protección cognitiva a largo plazo de ambos progenitores se hereda con certeza.</small></div>
+    </div>
+  </div>
+
+  <div class="cblock">
+    <div class="cblock-title">Comparativa de estilos cognitivos</div>
+    <div class="cblock-sub">Síntesis integrativa — genes en constelación</div>
+    <div class="score-wrap">
+      <div class="score-row"><span class="score-label">Rendimiento bajo presión</span><div class="score-track"><div class="score-fill" style="width:85%;background:var(--mom)"></div></div><span class="score-note" style="color:var(--mom)">Mamá alto</span></div>
+      <div class="score-row"><span class="score-label">Rendimiento bajo presión</span><div class="score-track"><div class="score-fill" style="width:45%;background:var(--dad)"></div></div><span class="score-note" style="color:var(--dad)">Papá mod.</span></div>
+      <div class="score-row"><span class="score-label">Rendimiento bajo presión</span><div class="score-track"><div class="score-fill" style="width:72%;background:var(--girl)"></div></div><span class="score-note" style="color:var(--girl)">Hija alto</span></div>
+      <div class="divider"></div>
+      <div class="score-row"><span class="score-label">Análisis profundo en calma</span><div class="score-track"><div class="score-fill" style="width:55%;background:var(--mom)"></div></div><span class="score-note" style="color:var(--mom)">Mamá mod.</span></div>
+      <div class="score-row"><span class="score-label">Análisis profundo en calma</span><div class="score-track"><div class="score-fill" style="width:90%;background:var(--dad)"></div></div><span class="score-note" style="color:var(--dad)">Papá alto</span></div>
+      <div class="score-row"><span class="score-label">Análisis profundo en calma</span><div class="score-track"><div class="score-fill" style="width:78%;background:var(--girl)"></div></div><span class="score-note" style="color:var(--girl)">Hija alto</span></div>
+      <div class="divider"></div>
+      <div class="score-row"><span class="score-label">Apertura / flexibilidad cognitiva</span><div class="score-track"><div class="score-fill" style="width:82%;background:var(--mom)"></div></div><span class="score-note" style="color:var(--mom)">Mamá alto</span></div>
+      <div class="score-row"><span class="score-label">Apertura / flexibilidad cognitiva</span><div class="score-track"><div class="score-fill" style="width:60%;background:var(--dad)"></div></div><span class="score-note" style="color:var(--dad)">Papá mod.</span></div>
+      <div class="score-row"><span class="score-label">Apertura / flexibilidad cognitiva</span><div class="score-track"><div class="score-fill" style="width:71%;background:var(--girl)"></div></div><span class="score-note" style="color:var(--girl)">Hija medio-alto</span></div>
+    </div>
+    <p style="margin-top:16px;font-size:12px;color:var(--dim)">Barras representan tendencia genética relativa dentro de la familia, no valores absolutos. La cognición es altamente poligénica y modificable por el entorno.</p>
+  </div>
+</section>
+
+<!-- ══════════════ CARÁCTER ══════════════ -->
+<section id="caracter" class="section">
+  <div class="sec-hd"><h2>Carácter &amp; Personalidad</h2><p>Los genes explican ~30-50% de la varianza en rasgos de personalidad. Esta sección integra las variantes más replicadas en el contexto de los Big Five y dimensiones específicas de temperamento.</p></div>
+
+  <div class="cblock">
+    <div class="cblock-title">Neuroticismo y estabilidad emocional base</div>
+    <div class="cblock-sub">SLC6A4 · FKBP5 · RGS2 · MAOA · CRHR1</div>
+    <div class="chead"><span>Gen</span><span style="color:var(--mom)">Mamá</span><span style="color:var(--dad)">Papá</span><span style="color:var(--girl)">Hija</span></div>
+    <div class="crow">
+      <div class="crow-label">SLC6A4 rs25532<small>Transportador serotonina — neuroticismo</small></div>
+      <div class="ccell mom ok-cell"><strong>GG — alelo largo</strong>Recaptación eficiente → menor rumiación, menor reactividad emocional ante ambigüedad, base de estabilidad</div>
+      <div class="ccell dad ok-cell"><strong>GG — alelo largo</strong>Idéntico — misma base</div>
+      <div class="ccell girl ok-cell"><strong>GG — CERTEZA ABSOLUTA</strong><small>Neuroticismo bajo heredado con certeza. La base de estabilidad emocional de ambos progenitores está garantizada.</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">MAOA rs6323<small>Monoaminooxidasa A (X-linked) — control emocional</small></div>
+      <div class="ccell mom"><strong>GT</strong>Degradación moderada de serotonina/dopamina — balance estable entre reactividad y control</div>
+      <div class="ccell dad"><strong>GG</strong>Degradación estándar — perfil de control emocional normal</div>
+      <div class="ccell girl"><strong>GG 50% · GT 50%</strong><small>Nota: MAOA es X-linked — la hija hereda un alelo de mamá y uno de papá como cualquier gen autosómico (tiene dos X)</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">RGS2 rs4606<small>Regulador señalización G — ansiedad autonómica</small></div>
+      <div class="ccell mom ok-cell"><strong>CG</strong>El alelo G reduce la señalización → menor reactividad autonómica ante amenazas. Efecto ansiolítico leve.</div>
+      <div class="ccell dad"><strong>CC</strong>Respuesta autonómica estándar</div>
+      <div class="ccell girl"><strong>CC 50% · CG 50%</strong><small>50% hereda el efecto ansiolítico leve de mamá</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">GABRA2 rs279858<small>Receptor GABA-A — inhibición / impulsividad</small></div>
+      <div class="ccell mom"><strong>TC</strong>Capacidad inhibitoria GABAérgica algo reducida vs CC — mayor impulsividad bajo alta activación emocional</div>
+      <div class="ccell dad"><strong>TC</strong>Idéntico</div>
+      <div class="ccell girl"><strong>CT 50% · TT 25% · CC 25%</strong><small>50% igual que ambos padres; 25% más impulsiva (TT); 25% más inhibida (CC)</small></div>
+    </div>
+  </div>
+
+  <div class="cblock">
+    <div class="cblock-title">Apertura a la experiencia y pensamiento</div>
+    <div class="cblock-sub">HTR2A · TPH2 · DRD3 · MIR137 · NTRK2</div>
+    <div class="chead"><span>Gen</span><span style="color:var(--mom)">Mamá</span><span style="color:var(--dad)">Papá</span><span style="color:var(--girl)">Hija</span></div>
+    <div class="crow">
+      <div class="crow-label">HTR2A rs6313<small>5-HT2A — flexibilidad cognitiva y apertura</small></div>
+      <div class="ccell mom ok-cell"><strong>GG</strong>Mayor expresión cortical de 5-HT2A → más apertura cognitiva, mayor disposición a revisar marcos conceptuales, tolerancia a la ambigüedad intelectual</div>
+      <div class="ccell dad"><strong>GA</strong>Expresión reducida → más estructurado, más profundo en los temas integrados, menos flexible ante novedad conceptual</div>
+      <div class="ccell girl"><strong>GG 50% · AG 50%</strong><small>El 50/50 más relevante para su perfil intelectual</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">DRD3 rs6280<small>Receptor D3 límbico — búsqueda de novedad</small></div>
+      <div class="ccell mom"><strong>CT</strong>Búsqueda de novedad moderada</div>
+      <div class="ccell dad"><strong>CT</strong>Idéntico</div>
+      <div class="ccell girl"><strong>CT 50% · CC 25% · TT 25%</strong><small>50% igual que ambos padres — búsqueda de novedad moderada es lo más probable</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">MIR137 rs1625579<small>microRNA-137 — neurogénesis adulta en hipocampo</small></div>
+      <div class="ccell mom ok-cell"><strong>GT</strong>Heterocigota — mayor neurogénesis hipocampal → más plasticidad para aprender, mayor creatividad asociativa</div>
+      <div class="ccell dad"><strong>TT</strong>Estándar — neurogénesis basal</div>
+      <div class="ccell girl"><strong>GT 50% · TT 50%</strong><small>50% hereda la ventaja de neurogénesis de mamá</small></div>
+    </div>
+  </div>
+
+  <div class="cblock">
+    <div class="cblock-title">Empatía y comportamiento social</div>
+    <div class="cblock-sub">OXTR rs53576 · DRD1 rs4532 · NTRK2 rs1187327</div>
+    <div class="chead"><span>Gen</span><span style="color:var(--mom)">Mamá</span><span style="color:var(--dad)">Papá</span><span style="color:var(--girl)">Hija</span></div>
+    <div class="crow">
+      <div class="crow-label">OXTR rs53576<small>Receptor oxitocina — empatía y vínculo</small></div>
+      <div class="ccell mom ok-cell"><strong>GG</strong>Mayor sensibilidad a señales sociales, mayor capacidad de leer estados emocionales, mayor respuesta al vínculo. En personas racionales como ambos: empatía cognitiva muy alta.</div>
+      <div class="ccell dad ok-cell"><strong>GG</strong>Idéntico</div>
+      <div class="ccell girl ok-cell"><strong>GG — CERTEZA ABSOLUTA</strong><small>Empatía cognitiva alta garantizada. Uno de los activos sociales más sólidos del perfil.</small></div>
+    </div>
+  </div>
+
+  <div class="wcard" style="margin-top:14px">
+    <h3>El cuadro integrado — quiénes son y cómo se complementan</h3>
+    <div class="wsub">SÍNTESIS DE CARÁCTER · PERSPECTIVA GENÉTICA</div>
+    <p><strong>Lo que comparten con certeza:</strong> neuroticismo bajo (SLC6A4 GG), empatía cognitiva alta (OXTR GG), cronótipo mañanero (CLOCK AA, PER3 CC), búsqueda de novedad moderada (DRD3 CT), menor amortiguador de estrés NPY (TT en ambos). Son dos personas emocionalmente estables que comparten el mismo reloj biológico y el mismo nivel de empatía intelectual — base sólida para una vida en común.</p>
+    <p><strong>Mamá (COMT Val/Val + HTR2A GG + FKBP5 CC + BDNF Val/Val):</strong> ejecutiva, decisiva, rinde bajo presión, apertura cognitiva alta, muy resiliente al estrés agudo. El tipo de mente que ve el patrón, decide y actúa. Menos disfrute del proceso contemplativo puro.</p>
+    <p><strong>Papá (COMT Met/Met + HTR2A GA + FKBP5 TC + BDNF Val/Met):</strong> deliberativo, analítico profundo, pensamiento abstracto favorecido por serotonina cerebral más baja (TPH2 GT), más sensible al estrés crónico. El tipo de mente que construye marcos complejos y los habita durante mucho tiempo. Bajo presión aguda puede saturarse donde mamá actúa.</p>
+    <p><strong>La combinación COMT Val/Val + Met/Met</strong> en una pareja es genéticamente complementaria en el sentido más literal — cubren los dos modos de procesamiento que el otro tiene menos desarrollado. SLC6A4 GG compartido garantiza que ninguno de los dos amplifica emocionalmente los conflictos más allá de lo necesario.</p>
+  </div>
+</section>
+
+<!-- ══════════════ HAMBRE & PESO ══════════════ -->
+<section id="hambre" class="section">
+  <div class="sec-hd"><h2>Hambre, Saciedad &amp; Peso</h2><p>Sistema de regulación energética hipotalámica, apetito hedónico, metabolismo insulínico y distribución de grasa. Comprender las diferencias entre ambos permite estrategias personalizadas.</p></div>
+
+  <div class="cblock">
+    <div class="cblock-title">Sistema de saciedad central — hipotálamo</div>
+    <div class="cblock-sub">MC4R rs17782313 · LEPR rs1137101 · GHSR rs572169 · PCSK1 rs6232</div>
+    <div class="chead"><span>Gen</span><span style="color:var(--mom)">Mamá</span><span style="color:var(--dad)">Papá</span><span style="color:var(--girl)">Hija</span></div>
+    <div class="crow">
+      <div class="crow-label">MC4R rs17782313<small>Receptor melanocortina 4 — regulador maestro del balance energético hipotalámico</small></div>
+      <div class="ccell mom warn"><strong>TC — un alelo de riesgo</strong>La señal α-MSH→MC4R que frena el apetito es menos intensa. Necesita más tiempo y más volumen de comida antes de sentir saciedad completa. Estudios muestran porciones 5-10% más grandes antes de saciarse en portadores del alelo C.</div>
+      <div class="ccell dad ok-cell"><strong>TT — sin alelo de riesgo</strong>Señalización MC4R normal. Saciedad hipotalámica eficiente.</div>
+      <div class="ccell girl"><strong>TT 50% · CT 50%</strong><small>50% hereda la saciedad reducida de mamá</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">LEPR rs1137101<small>Receptor de leptina Gln223Arg — señal de reservas energéticas</small></div>
+      <div class="ccell mom warn"><strong>AG (Gln/Arg)</strong>La leptina producida por el tejido adiposo llega al hipotálamo con señal atenuada. En restricción calórica, cuando hay menos grasa, la señal ya débil se silencia más → rebote de hambre pronunciado. Las dietas muy restrictivas son difíciles de mantener por esta vía.</div>
+      <div class="ccell dad ok-cell"><strong>GG (Gln/Gln)</strong>Señalización de leptina normal — el cerebro recibe bien el mensaje de "hay energía suficiente".</div>
+      <div class="ccell girl"><strong>AG 50% · GG 50%</strong><small>50% hereda la señal atenuada de leptina de mamá</small></div>
+    </div>
+  </div>
+
+  <div class="cblock">
+    <div class="cblock-title">Apetito hedónico — comer por placer, no por hambre</div>
+    <div class="cblock-sub">OPRM1 rs1799971 · FAAH rs324420 · CNR1 rs1049353 · FTO rs9939609</div>
+    <div class="chead"><span>Gen</span><span style="color:var(--mom)">Mamá</span><span style="color:var(--dad)">Papá</span><span style="color:var(--girl)">Hija</span></div>
+    <div class="crow">
+      <div class="crow-label">OPRM1 rs1799971<small>Receptor opioide mu — recompensa por comer sabroso</small></div>
+      <div class="ccell mom ok-cell"><strong>AA</strong>Menor densidad de receptores mu → la comida sabrosa genera menos euforia opioide → hambre más fisiológica que hedónica. Menor riesgo de comer compulsivamente por placer.</div>
+      <div class="ccell dad warn"><strong>GG</strong>Mayor actividad opioide ante comida placentera → mayor recompensa, mayor satisfacción inmediata, pero también más difícil resistir alimentos muy sabrosos en el momento.</div>
+      <div class="ccell girl"><strong>AG — CERTEZA ABSOLUTA</strong><small>Recompensa opioide intermedia. Disfruta la comida sabrosa con intensidad moderada — ni tan neutral como mamá ni tan hedónico como papá.</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">FAAH rs324420<small>Fatty Acid Amide Hydrolase — degrada anandamida (endocannabinoide)</small></div>
+      <div class="ccell mom ok-cell"><strong>CC</strong>Degrada anandamida rápidamente → niveles basales bajos del endocannabinoide que estimula el apetito (mismo mecanismo que el cannabis). Apetito basal menor por esta vía.</div>
+      <div class="ccell dad warn"><strong>CA</strong>Degradación más lenta → más anandamida circulante → mayor apetito basal, más disfrute sensorial de la comida. También potencia el efecto del cannabis.</div>
+      <div class="ccell girl"><strong>CC 50% · AC 50%</strong><small>50% hereda el apetito hedónico aumentado del papá vía anandamida</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">FTO rs9939609<small>Fat Mass and Obesity associated — gen de obesidad más replicado</small></div>
+      <div class="ccell mom ok-cell"><strong>TT — sin alelos de riesgo</strong>FTO actúa en neuronas hipotalámicas. Sin predisposición genética a obesidad por esta vía.</div>
+      <div class="ccell dad warn"><strong>TA — un alelo de riesgo</strong>El alelo A se asocia a preferencia por alimentos de alta densidad calórica (grasa+azúcar) y menor saciedad postprandial. Efecto ~0.35 puntos de IMC por alelo.</div>
+      <div class="ccell girl"><strong>TT 50% · AT 50%</strong><small>50% hereda la predisposición metabólica de papá vía FTO</small></div>
+    </div>
+  </div>
+
+  <div class="cblock">
+    <div class="cblock-title">Metabolismo insulínico y glucosa</div>
+    <div class="cblock-sub">IRS1 rs2943641 · TCF7L2 rs7903146 · GCK rs1799884 · ADIPOQ rs2241766</div>
+    <div class="chead"><span>Gen</span><span style="color:var(--mom)">Mamá</span><span style="color:var(--dad)">Papá</span><span style="color:var(--girl)">Hija</span></div>
+    <div class="crow">
+      <div class="crow-label">IRS1 rs2943641<small>Sustrato receptor insulina 1 — primera proteína de la cascada intracelular</small></div>
+      <div class="ccell mom ok-cell"><strong>TT — genotipo protector</strong>Señalización insulínica eficiente. Las células responden bien a la insulina con menor concentración.</div>
+      <div class="ccell dad warn"><strong>CC — mayor riesgo</strong>Respuesta celular reducida a insulina → páncreas compensa produciendo más → hiperinsulinemia → favorece almacenamiento de grasa. Responde especialmente bien a dieta baja en carbohidratos refinados.</div>
+      <div class="ccell girl"><strong>CT — CERTEZA ABSOLUTA</strong><small>Sensibilidad insulínica intermedia entre los dos progenitores. Mejor que papá, algo menos que mamá.</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">GCK rs1799884<small>Glucokinasa — sensor de glucosa pancreático</small></div>
+      <div class="ccell mom warn"><strong>CT</strong>Leve alteración en el umbral de detección de glucosa → respuesta insulínica algo variable a las comidas. Pequeño pero real.</div>
+      <div class="ccell dad"><strong>ND</strong>No determinado en este chip</div>
+      <div class="ccell girl"><strong>Variable</strong><small>Depende de lo que hereda de mamá</small></div>
+    </div>
+  </div>
+
+  <div class="wcard">
+    <h3>Estrategia diferencial para bajar de peso</h3>
+    <div class="wsub">IMPLICACIONES PRÁCTICAS · POR GENOTIPO</div>
+    <p><strong>Mamá:</strong> Tu mayor obstáculo es la saciedad — MC4R TC y LEPR AG hacen que el hambre sea más persistente y que las dietas restrictivas generen un rebote pronunciado. No es falta de voluntad, es biología. La estrategia más efectiva es <strong>volumen sin calorías</strong> (fibra, agua, proteína) antes de las comidas principales para pre-activar la señal de saciedad que llega tarde. Las dietas muy bajas en calorías son contraproducentes para ti — el cuerpo compensa más agresivamente. Ayuno intermitente funciona mejor que restricción calórica continua porque no activa el rebote de leptina de la misma manera.</p>
+    <p><strong>Papá:</strong> Tu obstáculo es el apetito hedónico (OPRM1 GG + FAAH CA) y la resistencia insulínica (IRS1 CC). La estrategia más efectiva es <strong>reducir carbohidratos refinados</strong> (mejora directamente tu IRS1) y evitar tener alimentos muy sabrosos disponibles — tu sistema opioide responde más fuertemente al estímulo presente. El entrenamiento de fuerza tiene un impacto diferencial mayor en ti que el cardio porque mejora directamente la sensibilidad a insulina en el músculo.</p>
+  </div>
+</section>
+
+<!-- ══════════════ EJERCICIO ══════════════ -->
+<section id="ejercicio" class="section">
+  <div class="sec-hd"><h2>Ejercicio &amp; Rendimiento Físico</h2><p>Tipo de fibra muscular, respuesta cardiovascular al entrenamiento, metabolismo energético y recuperación. Las diferencias entre los dos son significativas y orientan estrategias distintas.</p></div>
+
+  <div class="cblock">
+    <div class="cblock-title">Tipo de fibra muscular y potencia aeróbica</div>
+    <div class="cblock-sub">ACTN3 R577X · PPARGC1A · AGT · NOS3 · VEGF</div>
+    <div class="chead"><span>Gen</span><span style="color:var(--mom)">Mamá</span><span style="color:var(--dad)">Papá</span><span style="color:var(--girl)">Hija</span></div>
+    <div class="crow">
+      <div class="crow-label">ACTN3 rs1815739<small>R577X — alfa-actinina-3 en fibras tipo IIx (explosivas)</small></div>
+      <div class="ccell mom"><strong>TC (R/X)</strong>Un alelo funcional, uno no — perfil mixto explosivo/resistencia. Buena base para ambos tipos de entrenamiento.</div>
+      <div class="ccell dad"><strong>TC (R/X)</strong>Idéntico — perfil mixto</div>
+      <div class="ccell girl"><strong>CT 50% · TT 25% · CC 25%</strong><small>25% de ser TT (maratonista élite sin actinina-3); 25% CC (explosivo puro); 50% mixto como ambos</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">PPARGC1A rs8192678<small>PGC-1α — biogénesis mitocondrial inducida por ejercicio</small></div>
+      <div class="ccell mom ok-cell"><strong>CC (Gly/Gly)</strong>Mayor respuesta adaptativa al cardio aeróbico — el músculo fabrica más mitocondrias por unidad de entrenamiento. Mejor VO2max adaptativo y mayor capacidad de oxidar grasa con el tiempo.</div>
+      <div class="ccell dad"><strong>CT</strong>Respuesta mitocondrial algo menor — necesita mayor estímulo o más tiempo para la misma adaptación aeróbica.</div>
+      <div class="ccell girl"><strong>CC 50% · CT 50%</strong><small>50% hereda la respuesta mitocondrial superior de mamá</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">AGT rs699<small>Angiotensinógeno — sistema renina-angiotensina en ejercicio</small></div>
+      <div class="ccell mom ok-cell"><strong>AA</strong>Asociado consistentemente a mejor rendimiento en resistencia y eficiente regulación de presión arterial en esfuerzo prolongado. Perfil de atleta de fondo.</div>
+      <div class="ccell dad"><strong>GG</strong>Asociado a mayor fuerza y potencia anaerobia. Perfil de fuerza.</div>
+      <div class="ccell girl ok-cell"><strong>AG — CERTEZA ABSOLUTA</strong><small>Verdaderamente mixta — responde bien a cardio Y a fuerza. El genotipo más versátil de los tres.</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">NOS3 rs2070744<small>eNOS — óxido nítrico endotelial, vasodilatación</small></div>
+      <div class="ccell mom"><strong>TT</strong>Menor producción basal de NO — vasodilatación algo menos intensa en ejercicio agudo. La adaptación mitocondrial compensa a largo plazo.</div>
+      <div class="ccell dad ok-cell"><strong>CT</strong>Mayor producción de NO → mejor vasodilatación aguda → mejor aporte de O₂ al músculo durante el ejercicio. Ventaja en esfuerzo intenso agudo.</div>
+      <div class="ccell girl"><strong>CT 50% · TT 50%</strong><small>50% hereda la vasodilatación eficiente de papá</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">PPARA rs4253778<small>PPARα — regulador de la beta-oxidación de ácidos grasos</small></div>
+      <div class="ccell mom ok-cell"><strong>GG</strong>Mayor expresión de PPARα → mejor oxidación de grasa como combustible durante ejercicio aeróbico moderado (zona 2). Quema proporcionalmente más grasa relativa que el papá en cardio.</div>
+      <div class="ccell dad"><strong>GC</strong>Heterocigota — oxidación de grasa algo más limitada en la zona aeróbica</div>
+      <div class="ccell girl"><strong>GG 50% · CG 50%</strong><small>50% hereda el metabolismo lipídico favorable de mamá en ejercicio</small></div>
+    </div>
+  </div>
+
+  <div class="cblock">
+    <div class="cblock-title">Inflamación y recuperación muscular</div>
+    <div class="cblock-sub">IL6 · TNF · COL1A1 · GDF5 · MMP3</div>
+    <div class="chead"><span>Gen</span><span style="color:var(--mom)">Mamá</span><span style="color:var(--dad)">Papá</span><span style="color:var(--girl)">Hija</span></div>
+    <div class="crow">
+      <div class="crow-label">IL6 rs1800795<small>Interleukina 6 — inflamación post-ejercicio y señal de adaptación</small></div>
+      <div class="ccell mom ok-cell"><strong>CC</strong>Menor producción de IL-6 → menos inflamación postejercicio, recuperación más limpia. Algo menos de señal anabólica aguda pero también menos dolor muscular tardío (DOMS).</div>
+      <div class="ccell dad"><strong>CG</strong>Más IL-6 → mayor respuesta inflamatoria al ejercicio intenso. Más señal de adaptación pero también más dolor muscular post-entreno.</div>
+      <div class="ccell girl"><strong>CC 50% · CG 50%</strong><small>50% hereda la recuperación más limpia de mamá</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">COL1A1 rs1800012<small>Colágeno tipo I — estructura de tendones y ligamentos</small></div>
+      <div class="ccell mom warn"><strong>CC</strong>Variante de mayor riesgo de lesiones tendinosas y ligamentosas bajo sobrecarga mecánica brusca. Con progresión adecuada, sin problema.</div>
+      <div class="ccell dad warn"><strong>CC</strong>Idéntico</div>
+      <div class="ccell girl warn"><strong>CC — CERTEZA</strong><small>Ambos heredan este perfil. Importancia de calentamiento adecuado y progresión gradual en carga.</small></div>
+    </div>
+  </div>
+
+  <div class="wcard">
+    <h3>Qué tipo de ejercicio les funciona mejor para bajar de peso</h3>
+    <div class="wsub">ESTRATEGIA DIFERENCIADA POR GENOTIPO</div>
+    <p><strong>Mamá — perfil aeróbico con ayuno:</strong> PPARGC1A CC + PPARA GG + AGT AA = superior adaptación mitocondrial y oxidación de grasa en zona aeróbica. El cardio de intensidad moderada-alta sostenido (zona 2-3, 45-60 min, 4-5 veces/semana) es tu modalidad más efectiva. <strong>Estrategia clave:</strong> entrenar en ayunas matutino (cronótipo lo permite) — activa PPARA y STK11/AMPK más eficientemente, quemando más grasa relativa y evitando el pico de hambre postejercicio inmediato que tu MC4R TC puede amplificar. El HIIT funciona bien dados el ACTN3 TC, pero el beneficio principal es el cardio sostenido.</p>
+    <p><strong>Papá — entrenamiento de fuerza + HIIT:</strong> PPARGC1A CT y NOS3 CT dan mejor respuesta cardiovascular aguda pero menor adaptación mitocondrial crónica. El <strong>entrenamiento de fuerza</strong> tiene un impacto diferencial mayor para él porque mejora directamente la sensibilidad a insulina muscular (su punto débil IRS1 CC), aumenta el metabolismo basal, y la masa muscular adicional compensa la menor termogénesis UCP1. El HIIT es más efectivo que el cardio continuo para mejorar su IRS1. Baño frío post-entreno tiene impacto termogénico diferencial mayor para él (UCP1 TC).</p>
+    <p><strong>Hija (AGT AG — certeza):</strong> perfil verdaderamente mixto. Responde bien tanto a cardio como a fuerza. La estrategia óptima será entrenamiento concurrente (fuerza + cardio en la misma semana) sin que ninguna modalidad cancele la otra — su AGT AG no tiene la especialización de ninguno de sus progenitores pero tampoco sus limitaciones.</p>
+  </div>
+</section>
+
+<!-- ══════════════ ENVEJECIMIENTO ══════════════ -->
+<section id="envejecimiento" class="section">
+  <div class="sec-hd"><h2>Envejecimiento &amp; Longevidad</h2><p>Telómeros, defensa antioxidante, reparación del DNA, riesgo de Alzheimer y marcadores de longevidad. Las diferencias entre los dos son relevantes y accionables.</p></div>
+
+  <div class="cblock">
+    <div class="cblock-title">Telómeros — el reloj celular</div>
+    <div class="cblock-sub">TERT rs2736100 · RTEL1 rs6062509 · OBFC1 rs9420907</div>
+    <div class="chead"><span>Gen</span><span style="color:var(--mom)">Mamá</span><span style="color:var(--dad)">Papá</span><span style="color:var(--girl)">Hija</span></div>
+    <div class="crow">
+      <div class="crow-label">TERT rs2736100<small>Telomerasa — principal determinante de longitud telomérica</small></div>
+      <div class="ccell mom ok-cell"><strong>CA — heterocigota</strong>El alelo A se asocia en múltiples estudios GWAS a telómeros más largos. Telómeros más largos = células que envejecen más despacio. Uno de los marcadores de envejecimiento biológico más replicados.</div>
+      <div class="ccell dad"><strong>CC</strong>Sin el alelo A — longitud telomérica estándar para la población.</div>
+      <div class="ccell girl"><strong>CC 50% · AC 50%</strong><small>50% hereda la ventaja telomérica de mamá</small></div>
+    </div>
+  </div>
+
+  <div class="cblock">
+    <div class="cblock-title">Defensa antioxidante y estrés oxidativo</div>
+    <div class="cblock-sub">SOD2 rs4880 · NFE2L2 rs6721961 · CAT rs1001179 · GPX1 rs1050450</div>
+    <div class="chead"><span>Gen</span><span style="color:var(--mom)">Mamá</span><span style="color:var(--dad)">Papá</span><span style="color:var(--girl)">Hija</span></div>
+    <div class="crow">
+      <div class="crow-label">SOD2 rs4880<small>Superóxido dismutasa mitocondrial — primera línea antioxidante</small></div>
+      <div class="ccell mom ok-cell"><strong>AG (Val/Ala)</strong>Un alelo Ala de alta actividad enzimática → mejor defensa contra radicales libres mitocondriales. Las mitocondrias producen menos daño oxidativo por unidad de metabolismo.</div>
+      <div class="ccell dad warn"><strong>AA (Val/Val)</strong>Solo alelos Val, de menor actividad SOD2 → menor defensa antioxidante mitocondrial. El daño oxidativo acumula algo más rápido.</div>
+      <div class="ccell girl"><strong>AA 50% · AG 50%</strong><small>50% hereda la ventaja antioxidante mitocondrial de mamá</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">NFE2L2 / Nrf2 rs6721961<small>Master switch de la respuesta antioxidante celular</small></div>
+      <div class="ccell mom ok-cell"><strong>GG</strong>Nrf2 sin restricción — activa el programa completo de defensa antioxidante celular ante el estrés oxidativo</div>
+      <div class="ccell dad warn"><strong>TG</strong>El alelo T reduce la expresión de Nrf2 → respuesta antioxidante global algo frenada</div>
+      <div class="ccell girl"><strong>GG 50% · TG 50%</strong><small>50% hereda la respuesta Nrf2 completa de mamá</small></div>
+    </div>
+  </div>
+
+  <div class="cblock">
+    <div class="cblock-title">Alzheimer y envejecimiento cognitivo</div>
+    <div class="cblock-sub">APOE · CLU · CR1 · PICALM · TOMM40</div>
+    <div class="chead"><span>Gen</span><span style="color:var(--mom)">Mamá</span><span style="color:var(--dad)">Papá</span><span style="color:var(--girl)">Hija</span></div>
+    <div class="crow">
+      <div class="crow-label">APOE rs7412<small>El marcador de riesgo de Alzheimer más importante</small></div>
+      <div class="ccell mom ok-cell"><strong>CC (ε3/ε3)</strong>Sin alelo ε4. Perfil protector para Alzheimer y salud cardiovascular.</div>
+      <div class="ccell dad ok-cell"><strong>CC (ε3/ε3)</strong>Idéntico</div>
+      <div class="ccell girl ok-cell"><strong>CC — CERTEZA ABSOLUTA</strong><small>Protección garantizada. Sin el alelo de mayor riesgo (ε4) en ningún caso.</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">CLU · CR1 · TOMM40<small>Variantes secundarias de riesgo — clearance amiloide y función mitocondrial</small></div>
+      <div class="ccell mom ok-cell"><strong>CC · GG · AA</strong>Sin variantes de riesgo secundarias en los tres marcadores principales</div>
+      <div class="ccell dad warn"><strong>TC · AG · AG</strong>Tres variantes heterocigotas acumuladas — CLU (clearance amiloide), CR1 (neuroinmunidad), TOMM40 (mitocondria neuronal). Cada una de efecto pequeño, pero sumadas merecen atención preventiva.</div>
+      <div class="ccell girl"><strong>Mixto</strong><small>Hereda certeza APOE CC (protector) + 50% de cada variante secundaria del papá</small></div>
+    </div>
+  </div>
+
+  <div class="cblock">
+    <div class="cblock-title">Reparación del DNA y longevidad</div>
+    <div class="cblock-sub">TP53 rs1042522 · XRCC3 rs861539 · CETP rs5882 · IGF1R rs2229765 · SIRT1</div>
+    <div class="chead"><span>Gen</span><span style="color:var(--mom)">Mamá</span><span style="color:var(--dad)">Papá</span><span style="color:var(--girl)">Hija</span></div>
+    <div class="crow">
+      <div class="crow-label">TP53 rs1042522<small>Pro72Arg — guardián del genoma: autofagia vs apoptosis</small></div>
+      <div class="ccell mom ok-cell"><strong>GG (Pro/Pro)</strong>Mayor inducción de autofagia — limpieza de células dañadas sin eliminarlas. Favorece el envejecimiento saludable porque recicla en lugar de destruir.</div>
+      <div class="ccell dad"><strong>CC (Arg/Arg)</strong>Mayor inducción de apoptosis — elimina células dañadas de forma más agresiva. Potencialmente mayor protección frente a ciertos cánceres pero más pérdida de células valiosas.</div>
+      <div class="ccell girl"><strong>CG — CERTEZA ABSOLUTA</strong><small>Tiene ambas vías activas — autofagia Y apoptosis. El genotipo más equilibrado en la gestión de células dañadas.</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">CETP rs5882 · IGF1R rs2229765<small>HDL longevidad · eje IGF-1 senescencia</small></div>
+      <div class="ccell mom ok-cell"><strong>GA · GA</strong>Heterocigotos en ambos — CETP GA eleva HDL por encima de la media; IGF1R GA reduce señalización IGF-1 → mayor longevidad en modelos animales y estudios en centenarios</div>
+      <div class="ccell dad ok-cell"><strong>GA · GA</strong>Idénticos</div>
+      <div class="ccell girl"><strong>AG 50% · GG 25% · AA 25% · AG 50%...</strong><small>50% hereda ambos alelos favorables de longevidad compartidos</small></div>
+    </div>
+  </div>
+
+  <div class="wcard">
+    <h3>Resumen envejecimiento diferencial</h3>
+    <div class="wsub">MAMÁ VS PAPÁ · IMPLICACIONES PRÁCTICAS</div>
+    <p><strong>Mamá:</strong> telómeros probablemente más largos (TERT CA), mejor defensa antioxidante mitocondrial (SOD2 AG), Nrf2 sin restricción (NFE2L2 GG), mejor autofagia (TP53 GG). A nivel celular, probablemente envejece más despacio. Punto de atención: inflamación moderada (TNF GA + CRP CT) — dieta mediterránea antiinflamatoria tiene un impacto diferencial mayor para ella.</p>
+    <p><strong>Papá:</strong> perfil de longevidad por vía cardiovascular (CETP GA, TNF GG — mejor perfil antiinflamatorio sistémico) pero menor defensa celular (SOD2 AA, NFE2L2 TG) y tres variantes secundarias de Alzheimer acumuladas. Las intervenciones con mayor retorno para él: ejercicio aeróbico regular (alarga telómeros), ayuno intermitente (activa AMPK), y antioxidantes mitocondriales específicos (CoQ10, MitoQ) que compensan su SOD2 AA.</p>
+  </div>
+</section>
+
+<!-- ══════════════ INMUNE ══════════════ -->
+<section id="inmune" class="section">
+  <div class="sec-hd"><h2>Sistema Inmune &amp; HLA</h2><p>Respuesta inflamatoria, autoinmunidad y variantes del complejo mayor de histocompatibilidad.</p></div>
+  <div class="cblock">
+    <div class="cblock-title">Inflamación crónica — citocinas</div>
+    <div class="cblock-sub">IL6 · TNF · CRP · NLRP3</div>
+    <div class="chead"><span>Gen</span><span style="color:var(--mom)">Mamá</span><span style="color:var(--dad)">Papá</span><span style="color:var(--girl)">Hija</span></div>
+    <div class="crow">
+      <div class="crow-label">TNF rs1800629<small>TNF-α — mediador inflamatorio central</small></div>
+      <div class="ccell mom warn"><strong>GA</strong>Un alelo A promotor de alta expresión → respuesta inflamatoria algo más activa ante infecciones o estrés físico. Mejor defensa aguda, mayor inflamación crónica de fondo.</div>
+      <div class="ccell dad ok-cell"><strong>GG</strong>Expresión estándar de TNF-α — menor inflamación crónica basal. Mejor para envejecimiento a largo plazo.</div>
+      <div class="ccell girl"><strong>GG 50% · AG 50%</strong><small>50% hereda el perfil antiinflamatorio del papá</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">IL6 rs1800795<small>Interleukina 6 — pleiotropía inflamatoria</small></div>
+      <div class="ccell mom ok-cell"><strong>CC</strong>Menor producción de IL-6 basal</div>
+      <div class="ccell dad warn"><strong>CG</strong>Mayor producción de IL-6 — más señal inflamatoria</div>
+      <div class="ccell girl"><strong>CC 50% · CG 50%</strong><small>Perfil inflamatorio intermedio es lo más probable</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">NLRP3 rs35829419<small>Inflamasoma — respuesta innata</small></div>
+      <div class="ccell mom ok-cell"><strong>CC</strong>Sin la variante de hiperactivación del inflamasoma</div>
+      <div class="ccell dad ok-cell"><strong>CC</strong>Idéntico</div>
+      <div class="ccell girl ok-cell"><strong>CC — CERTEZA</strong><small>Sin predisposición a inflamasoma hiperactivo</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ REPRODUCCIÓN ══════════════ -->
+<section id="reproduccion" class="section">
+  <div class="sec-hd"><h2>Reproducción &amp; Fertilidad</h2><p>Variantes relevantes para la salud reproductiva, fertilidad y embarazo. La información genómica puede orientar pruebas y suplementación preventiva.</p></div>
+  <div class="alert alert-warn"><span class="alert-icon">⚠</span><div class="alert-body"><strong>MTHFR C677T — Ambos GA heterocigotos</strong>Reducción de ~35% en actividad enzimática. En el embarazo, la conversión de ácido fólico a su forma activa (5-MTHF) es crítica para prevenir defectos del tubo neural. <strong>Recomendación:</strong> suplementar con L-metilfolato (5-MTHF) en lugar de ácido fólico sintético. El ácido fólico regular no se convierte eficientemente con este genotipo. Aplicable especialmente para la mamá si hay embarazo futuro y para la hija cuando llegue a edad reproductiva.</div></div>
+  <div class="alert alert-info"><span class="alert-icon">ℹ</span><div class="alert-body"><strong>Grupo sanguíneo Rh− de la hija — implicación reproductiva futura</strong>La hija tiene grupo A−. Si en el futuro queda embarazada de un hijo Rh+, existe riesgo de incompatibilidad Rh (enfermedad hemolítica del recién nacido en gestaciones posteriores). Esto es completamente manejable con inmunoglobulina anti-D (Rhogam) administrada durante y después del primer embarazo. Es importante que su médico conozca su grupo sanguíneo antes del primer embarazo.</div></div>
+  <div class="wcard">
+    <h3>Fertilidad y variantes reproductivas</h3>
+    <div class="wsub">HFE · MTHFR · APOE</div>
+    <p>Más allá del MTHFR, los dos portadores de <strong>HFE H63D</strong> (CG ambos) deben considerar que el exceso de hierro afecta negativamente la calidad del esperma y la función ovárica. En ambos, los niveles óptimos de ferritina son protectores. La donación de sangre periódica (especialmente para el papá) tiene el doble beneficio de gestionar el hierro y contribuir al banco de sangre.</p>
+    <p>El <strong>APOE ε3/ε3</strong> compartido (CC certeza en la hija) también es favorable para el metabolismo lipídico durante el embarazo — menor riesgo de hipercolesterolemia gestacional.</p>
+  </div>
+</section>
+
+<!-- ══════════════ RAREZAS ══════════════ -->
+<section id="rarezas" class="section">
+  <div class="sec-hd"><h2>Rarezas &amp; Curiosidades</h2><p>Variantes inusuales, rasgos poco comunes y hallazgos que no aparecen en los reportes estándar. Algunos son triviales, algunos son genuinamente sorprendentes.</p></div>
+
+  <div class="cblock">
+    <div class="cblock-title">Percepción sensorial — sabor y picante</div>
+    <div class="cblock-sub">TRPM5 · TAS2R38 · TAS2R16 · TRPV1</div>
+    <div class="chead"><span>Gen</span><span style="color:var(--mom)">Mamá</span><span style="color:var(--dad)">Papá</span><span style="color:var(--girl)">Hija</span></div>
+    <div class="crow">
+      <div class="crow-label">TRPM5 rs886277<small>Canal iónico que amplifica señal de sabor — intensidad global</small></div>
+      <div class="ccell mom warn"><strong>CC — intensidad máxima</strong>TRPM5 amplifica al máximo la señal de todos los receptores de sabor. Los sabores son más intensos en general — tanto los buenos como los desagradables.</div>
+      <div class="ccell dad ok-cell"><strong>TT — intensidad reducida</strong>Menor amplificación — necesita más concentración de sabor para la misma percepción. Probablemente tolera mejor los sabores fuertes o amargos.</div>
+      <div class="ccell girl ok-cell"><strong>CT — CERTEZA ABSOLUTA</strong><small>Intensidad de sabores exactamente en el punto medio entre los dos progenitores. Experimenta la comida de forma diferente a los dos.</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">TAS2R38 rs713598<small>Receptor de sabor amargo — PTC/PROP supertaster</small></div>
+      <div class="ccell mom warn"><strong>CG</strong>Heterocigota — percibe el amargo de forma intermedia. Más sensible que el papá a ciertos amargos (endivias, rábano, café sin azúcar).</div>
+      <div class="ccell dad ok-cell"><strong>GG</strong>Menor sensibilidad al amargo TAS2R38 — probablemente no distingue bien el sabor amargo de la sacarina o el PROP.</div>
+      <div class="ccell girl"><strong>CG 50% · GG 50%</strong><small>50% hereda la sensibilidad intermedia al amargo de mamá</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">TAS2R16 rs846664<small>Receptor amargo secundario — salicina, beta-glucósidos</small></div>
+      <div class="ccell mom warn"><strong>AA</strong>Alta sensibilidad — percibe amargos secundarios en ciertas cervezas, verduras crucíferas, retrogusto de algunos aceites</div>
+      <div class="ccell dad warn"><strong>AA</strong>Idéntico</div>
+      <div class="ccell girl warn"><strong>AA — CERTEZA</strong><small>Alta sensibilidad al amargo secundario garantizada. Los tres de la familia tienen opiniones sobre qué "sabe raro".</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">TRPV1 rs8065080<small>Receptor capsaicina — sensibilidad al picante y al calor</small></div>
+      <div class="ccell mom ok-cell"><strong>TT</strong>Menor sensibilidad a la capsaicina — tolera bien el picante. El canal TRPV1 tiene umbral de activación más alto.</div>
+      <div class="ccell dad warn"><strong>TC</strong>Más sensible — el picante le afecta más, umbral de activación más bajo para capsaicina y calor.</div>
+      <div class="ccell girl"><strong>TT 50% · CT 50%</strong><small>50% hereda la mayor sensibilidad al picante del papá</small></div>
+    </div>
+  </div>
+
+  <div class="cblock">
+    <div class="cblock-title">Rasgos físicos y metabólicos inusuales</div>
+    <div class="cblock-sub">ABCC11 · PHOX2B · FMO3 · CACNA1A · BTBD9 · MEIS1</div>
+    <div class="chead"><span>Gen</span><span style="color:var(--mom)">Mamá</span><span style="color:var(--dad)">Papá</span><span style="color:var(--girl)">Hija</span></div>
+    <div class="crow">
+      <div class="crow-label">ABCC11 rs17822931<small>Tipo de cerumen y composición del sudor axilar</small></div>
+      <div class="ccell mom"><strong>CC</strong>Cerumen húmedo, tipo europeo/africano</div>
+      <div class="ccell dad"><strong>CC</strong>Idéntico</div>
+      <div class="ccell girl ok-cell"><strong>CC — CERTEZA</strong><small>Cerumen húmedo garantizado. El alelo A (cerumen seco, tipo asiático oriental) no existe en ninguno de los dos.</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">PHOX2B rs10427255<small>Estornudo solar (fotic sneeze reflex)</small></div>
+      <div class="ccell mom warn"><strong>CT</strong>Heterocigota — probabilidad moderada de estornudo reflejo al mirar luces brillantes o al sol directamente</div>
+      <div class="ccell dad ok-cell"><strong>TT</strong>Sin el alelo C — probablemente no tiene el reflejo</div>
+      <div class="ccell girl"><strong>CT 50% · TT 50%</strong><small>50% hereda el reflejo del estornudo solar de mamá</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">FMO3 rs2266782<small>Metabolismo de trimetilamina — olor corporal inusual</small></div>
+      <div class="ccell mom warn"><strong>GA</strong>Heterocigota — metaboliza TMA algo más lentamente. Con dieta alta en colina (huevos, legumbres, mariscos) puede producir olor corporal ligeramente perceptible. Variante inusual.</div>
+      <div class="ccell dad ok-cell"><strong>GG</strong>Metabolismo TMA normal</div>
+      <div class="ccell girl"><strong>GG 50% · AG 50%</strong><small>50% hereda la variante de mamá</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">CACNA1A rs2239185<small>Canal Cav2.1 cerebelar — migraña y timing neuronal</small></div>
+      <div class="ccell mom warn"><strong>GA</strong>Asociado a migraña con aura (síntomas visuales/neurológicos antes del dolor). También: potencialmente mejor timing neuronal auditivo por mayor precisión del canal de calcio cerebelar.</div>
+      <div class="ccell dad ok-cell"><strong>AA</strong>Sin la variante</div>
+      <div class="ccell girl"><strong>AG 50% · AA 50%</strong><small>50% hereda la predisposición a migraña con aura de mamá (y potencialmente el timing auditivo mejorado)</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">BTBD9 · MEIS1<small>Síndrome de piernas inquietas — dos genes</small></div>
+      <div class="ccell mom ok-cell"><strong>AA · GG</strong>Sin riesgo en ninguno de los dos genes más replicados de RLS</div>
+      <div class="ccell dad warn"><strong>AG · TT</strong>Dos variantes acumuladas — riesgo aumentado de síndrome de piernas inquietas (necesidad de mover las piernas al intentar dormir). ¿Es sintomático?</div>
+      <div class="ccell girl"><strong>AA 50%/AG 50% · GT — CERTEZA</strong><small>MEIS1 GT garantizado. BTBD9 50/50. Riesgo leve de RLS heredado — menor que el papá pero presente.</small></div>
+    </div>
+  </div>
+
+  <div class="wcard">
+    <h3>El top 5 de los hallazgos más curiosos</h3>
+    <div class="wsub">RAREZAS CON SUSTENTO CIENTÍFICO</div>
+    <p><strong>1. TRPM5 opuesto (CC vs TT):</strong> Los dos progenitores están en extremos opuestos del canal de amplificación de sabor. La mamá vive en un mundo de sabores más intensos; el papá en uno más suave. La hija CT está exactamente en el medio — experimenta la comida de forma diferente a los dos. Es una de las diferencias sensoriales más concretas y cotidianas de todo el análisis.</p>
+    <p><strong>2. Piernas inquietas del papá (BTBD9 AG + MEIS1 TT):</strong> Dos de los tres genes más replicados de RLS en el genotipo de riesgo. Si tiene sensaciones de necesidad de mover las piernas en reposo, especialmente al intentar dormir, tiene base genética directa. El magnesio y el hierro (paradoja con HFE portador) son las intervenciones de primera línea.</p>
+    <p><strong>3. CACNA1A GA en mamá:</strong> Canal de calcio cerebelar inusual. Asociado a migraña con aura y posiblemente a mayor precisión del timing neuronal auditivo. El cerebelo usa este canal para la coordinación temporal con una precisión de milisegundos.</p>
+    <p><strong>4. Relojes circadianos idénticos:</strong> CLOCK AA + PER3 CC + NPAS2 GG — tres genes, mismos genotipos. Estadísticamente inusual en una pareja no emparentada. Los tres de la familia comparten el mismo reloj biológico interno.</p>
+    <p><strong>5. FMO3 GA en mamá:</strong> La variante de metabolismo reducido de trimetilamina es rara en poblaciones europeas (~5-8%). No causa el síndrome completo (trimetilaminuria) pero puede ser detectada en situaciones específicas. Una de las variantes más inusuales del análisis.</p>
+  </div>
+</section>
+
+<!-- ══════════════ PERFIL HIJA ══════════════ -->
+<section id="hija" class="section">
+  <div class="sec-hd"><h2>Perfil Completo de la Hija</h2><p>24 variantes con certeza matemática · 64 probabilísticas · grupo sanguíneo A− confirmado. El perfil más completo posible basado en herencia mendeliana de 88 loci analizados.</p></div>
+
+  <div class="dhero">
+    <h3>Certezas absolutas — lo que es seguro</h3>
+    <p>Los siguientes rasgos son matemáticamente ciertos porque ambos progenitores son homocigotos para el mismo alelo, o porque son heterocigotos complementarios (un alelo de cada uno → genotipo hijo determinado con certeza).</p>
+  </div>
+
+  <div class="pgrid">
+    <div class="pcard">
+      <h3><span class="pdot-lg" style="background:var(--girl)"></span>Apariencia — certezas</h3>
+      <div class="pitem"><span class="pi-lbl">Ojos</span><span class="pi-val">Verde o verde-gris<small>SLC24A4 GT certeza · confirmado fenotípicamente</small></span></div>
+      <div class="pitem"><span class="pi-lbl">Cabello</span><span class="pi-val">Negro o castaño oscuro<small>MC1R CC + KITLG TT + IRF4 CC — tres certezas</small></span></div>
+      <div class="pitem"><span class="pi-lbl">Cerumen</span><span class="pi-val">Húmedo, tipo europeo<small>ABCC11 CC certeza</small></span></div>
+      <div class="pitem"><span class="pi-lbl">Dientes</span><span class="pi-val">Morfología EDAR ancestral<small>EDAR AA certeza — mayor densidad glándulas ecrinas</small></span></div>
+      <div class="pitem"><span class="pi-lbl">Tendones</span><span class="pi-val">Colágeno tipo I estándar<small>COL1A1 CC — calentamiento gradual importante</small></span></div>
+    </div>
+    <div class="pcard">
+      <h3><span class="pdot-lg" style="background:var(--girl)"></span>Neurológico — certezas</h3>
+      <div class="pitem"><span class="pi-lbl">COMT</span><span class="pi-val">Val/Met — equilibrada<small>Rinde bajo presión Y en calma. El más adaptativo.</small></span></div>
+      <div class="pitem"><span class="pi-lbl">HTR1A</span><span class="pi-val">CG — serotonina moderada<small>Ni tan plana como mamá ni tan variable como papá</small></span></div>
+      <div class="pitem"><span class="pi-lbl">SLC6A4</span><span class="pi-val">GG — neuroticismo bajo<small>La estabilidad emocional de ambos heredada</small></span></div>
+      <div class="pitem"><span class="pi-lbl">OXTR</span><span class="pi-val">GG — empatía cognitiva alta<small>Igual que ambos progenitores</small></span></div>
+      <div class="pitem"><span class="pi-lbl">CLOCK</span><span class="pi-val">AA — mañanera<small>Los tres de la familia, mismo reloj biológico</small></span></div>
+      <div class="pitem"><span class="pi-lbl">NPY</span><span class="pi-val">TT — menor amortiguador estrés<small>Igual que ambos progenitores</small></span></div>
+    </div>
+    <div class="pcard">
+      <h3><span class="pdot-lg" style="background:var(--girl)"></span>Salud — certezas</h3>
+      <div class="pitem"><span class="pi-lbl">APOE</span><span class="pi-val">CC — sin ε4<small>Protección Alzheimer garantizada</small></span></div>
+      <div class="pitem"><span class="pi-lbl">IRS1</span><span class="pi-val">CT — insulina intermedia<small>Certeza: entre mamá (protegida) y papá (riesgo)</small></span></div>
+      <div class="pitem"><span class="pi-lbl">TP53</span><span class="pi-val">CG — autofagia + apoptosis<small>Ambas vías de reparación activas. El más equilibrado.</small></span></div>
+      <div class="pitem"><span class="pi-lbl">APOA5</span><span class="pi-val">AA — sin hipertrigliceridemia<small>Perfil lipídico protegido en este locus</small></span></div>
+      <div class="pitem"><span class="pi-lbl">ADRB3</span><span class="pi-val">AA — metabolismo adiposo estándar<small>Sin variante de termogénesis reducida</small></span></div>
+    </div>
+    <div class="pcard">
+      <h3><span class="pdot-lg" style="background:var(--girl)"></span>Ejercicio &amp; Rarezas — certezas</h3>
+      <div class="pitem"><span class="pi-lbl">AGT</span><span class="pi-val">AG — perfil mixto cardio+fuerza<small>Certeza: versátil como atleta</small></span></div>
+      <div class="pitem"><span class="pi-lbl">OPRM1</span><span class="pi-val">AG — apetito hedónico medio<small>Entre la neutralidad de mamá y el placer de papá</small></span></div>
+      <div class="pitem"><span class="pi-lbl">TRPM5</span><span class="pi-val">CT — sabores intensidad media<small>Entre los dos extremos de sus padres</small></span></div>
+      <div class="pitem"><span class="pi-lbl">TAS2R16</span><span class="pi-val">AA — sensible al amargo<small>Alta sensibilidad a amargos secundarios, igual que ambos</small></span></div>
+      <div class="pitem"><span class="pi-lbl">MEIS1</span><span class="pi-val">GT — riesgo leve RLS<small>Certeza: menor que papá, mayor que mamá</small></span></div>
+      <div class="pitem"><span class="pi-lbl">SIRT1</span><span class="pi-val">TT — sirtuina estándar<small>Longevidad por esta vía en rango normal</small></span></div>
+    </div>
+  </div>
+
+  <div class="cblock" style="margin-top:20px">
+    <div class="cblock-title">Los 50/50 más importantes — lo que puede ir de dos formas</div>
+    <div class="cblock-sub">Las variantes donde la probabilidad es equiprobable pero el impacto es alto</div>
+    <div class="chead"><span>Gen / Rasgo</span><span>Escenario A (50%)</span><span>Escenario B (50%)</span><span>Impacto</span></div>
+    <div class="crow">
+      <div class="crow-label">BDNF rs6265<small>Plasticidad y memoria</small></div>
+      <div class="ccell ok-cell"><strong>CC — Val/Val como mamá</strong>Memoria episódica robusta, plasticidad alta en todas condiciones</div>
+      <div class="ccell"><strong>CT — Val/Met como papá</strong>Memoria más sensible al contexto emocional, mayor afectividad</div>
+      <div class="ccell warn"><strong>⬆ Alto</strong>El 50/50 más determinante del perfil cognitivo-emocional</div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">FKBP5 rs1360780<small>Respuesta al estrés</small></div>
+      <div class="ccell ok-cell"><strong>CC — resiliente como mamá</strong>Cortisol bien regulado, recuperación rápida del estrés</div>
+      <div class="ccell warn"><strong>CT — sensible como papá</strong>Más vulnerable al estrés crónico acumulado</div>
+      <div class="ccell"><strong>↑ Medio-alto</strong>Modificable con mindfulness/ejercicio regular</div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">HTR2A rs6313<small>Apertura cognitiva</small></div>
+      <div class="ccell ok-cell"><strong>GG — abierta como mamá</strong>Más disposición a revisar creencias, mayor flexibilidad conceptual</div>
+      <div class="ccell"><strong>GA — estructurada como papá</strong>Más profunda en lo que ya integra, menos flexible ante lo nuevo</div>
+      <div class="ccell"><strong>↑ Medio</strong>Determina su estilo intelectual más que su capacidad</div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">MTHFR rs1801133<small>Metabolismo folato — salud</small></div>
+      <div class="ccell"><strong>GA — heterocigota como los dos</strong>Reducción ~35% actividad. Suplementar metilfolato.</div>
+      <div class="ccell warn"><strong>AA — homocigota (25%)</strong>Reducción ~65% actividad. Metilfolato esencial en embarazo.</div>
+      <div class="ccell warn"><strong>⬆ Alto clínico</strong>Hacerle el test cuando sea adulta</div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">FTO rs9939609<small>Predisposición obesidad</small></div>
+      <div class="ccell ok-cell"><strong>TT — sin riesgo como mamá</strong>Sin predisposición FTO a obesidad</div>
+      <div class="ccell warn"><strong>AT — un alelo como papá</strong>Preferencia por alimentos calóricos algo aumentada</div>
+      <div class="ccell"><strong>↑ Medio</strong>Muy modificable con hábitos alimentarios</div>
+    </div>
+  </div>
+
+  <div class="alert alert-warn" style="margin-top:14px"><span class="alert-icon">⚠</span><div class="alert-body"><strong>Cápsula para llevar al médico — prioridades clínicas de la hija</strong><br>
+  1. <strong>MTHFR:</strong> Hacerle genotipado específico cuando sea adulta (o antes si hay síntomas). Si es AA homocigota: solo metilfolato (nunca ácido fólico sintético), especialmente antes y durante embarazos futuros.<br>
+  2. <strong>HFE H63D:</strong> 50% de ser portadora CG, 25% de ser homocigota CC. Ferritina sérica en analíticas anuales desde la adolescencia.<br>
+  3. <strong>Grupo A−:</strong> Registrar en historial médico. En embarazos futuros con pareja Rh+, protocolo anti-D (Rhogam) es obligatorio desde la primera gestación.<br>
+  4. <strong>IRS1 CT (certeza):</strong> Dieta moderada en azúcares refinados desde la infancia. No hay urgencia clínica, pero es un hábito preventivo de alto valor.<br>
+  5. <strong>COL1A1 CC (certeza):</strong> En actividades deportivas, priorizar calentamiento y progresión gradual de carga para proteger tendones.</div></div>
+</section>
+
+</main>
+
+<script>
+function show(id, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.ntab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+// Animate bars on section show
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.querySelectorAll('.anc-fill, .score-fill, .prob-fill').forEach(bar => {
+        const w = bar.style.width;
+        bar.style.width = '0';
+        setTimeout(() => { bar.style.width = w; }, 100);
+      });
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.section').forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
