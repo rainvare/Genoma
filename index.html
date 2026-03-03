@@ -4,1390 +4,349 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Genoma Familiar</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Mono:wght@300;400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #0a0e14;
-    --surface: #111620;
-    --surface2: #181f2e;
-    --border: rgba(255,255,255,0.07);
-    --accent-mom: #c084fc;
-    --accent-dad: #38bdf8;
-    --accent-girl: #86efac;
-    --accent-shared: #fb923c;
-    --text: #e2e8f0;
-    --text-dim: #64748b;
-    --text-mid: #94a3b8;
-    --gold: #f59e0b;
-  }
-
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'DM Sans', sans-serif;
-    font-weight: 300;
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
-
-  /* Background texture */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background:
-      radial-gradient(ellipse 80% 50% at 20% 20%, rgba(192,132,252,0.04) 0%, transparent 60%),
-      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(56,189,248,0.04) 0%, transparent 60%);
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  /* DNA strand background */
-  .dna-bg {
-    position: fixed;
-    right: -100px;
-    top: 0;
-    height: 100vh;
-    width: 300px;
-    opacity: 0.03;
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  /* Header */
-  header {
-    position: relative;
-    z-index: 10;
-    padding: 48px 60px 32px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 24px;
-  }
-
-  .header-left h1 {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(28px, 4vw, 44px);
-    font-weight: 400;
-    letter-spacing: -0.5px;
-    line-height: 1.1;
-    color: #fff;
-  }
-
-  .header-left h1 span {
-    font-style: italic;
-    color: var(--accent-mom);
-  }
-
-  .header-left p {
-    margin-top: 8px;
-    font-size: 13px;
-    color: var(--text-dim);
-    font-family: 'DM Mono', monospace;
-    letter-spacing: 0.05em;
-  }
-
-  .persons {
-    display: flex;
-    gap: 20px;
-    flex-shrink: 0;
-  }
-
-  .person-badge {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 14px;
-    border-radius: 100px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    font-size: 12px;
-    font-family: 'DM Mono', monospace;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-
-  .person-badge:hover, .person-badge.active {
-    border-color: rgba(255,255,255,0.2);
-    background: var(--surface2);
-  }
-
-  .person-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-
-  /* Nav */
-  nav {
-    position: relative;
-    z-index: 10;
-    padding: 0 60px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    gap: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  nav::-webkit-scrollbar { display: none; }
-
-  .nav-tab {
-    padding: 18px 24px;
-    font-size: 13px;
-    color: var(--text-dim);
-    cursor: pointer;
-    border-bottom: 2px solid transparent;
-    transition: all 0.2s;
-    white-space: nowrap;
-    font-family: 'DM Mono', monospace;
-    letter-spacing: 0.03em;
-  }
-
-  .nav-tab:hover { color: var(--text-mid); }
-  .nav-tab.active {
-    color: var(--text);
-    border-bottom-color: var(--gold);
-  }
-
-  /* Main content */
-  main {
-    position: relative;
-    z-index: 5;
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 48px 60px;
-  }
-
-  .section { display: none; }
-  .section.active { display: block; animation: fadeIn 0.3s ease; }
-
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  /* Section title */
-  .section-header {
-    margin-bottom: 40px;
-  }
-
-  .section-header h2 {
-    font-family: 'Playfair Display', serif;
-    font-size: 32px;
-    font-weight: 400;
-    color: #fff;
-    margin-bottom: 8px;
-  }
-
-  .section-header p {
-    font-size: 14px;
-    color: var(--text-dim);
-    max-width: 560px;
-    line-height: 1.6;
-  }
-
-  /* Cards grid */
-  .cards-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 16px;
-  }
-
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 24px;
-    transition: all 0.2s;
-  }
-
-  .card:hover {
-    border-color: rgba(255,255,255,0.12);
-    background: var(--surface2);
-    transform: translateY(-1px);
-  }
-
-  .card-label {
-    font-family: 'DM Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 0.15em;
-    color: var(--text-dim);
-    text-transform: uppercase;
-    margin-bottom: 12px;
-  }
-
-  .card h3 {
-    font-family: 'Playfair Display', serif;
-    font-size: 20px;
-    font-weight: 400;
-    color: #fff;
-    margin-bottom: 16px;
-    line-height: 1.3;
-  }
-
-  .card p {
-    font-size: 13px;
-    color: var(--text-mid);
-    line-height: 1.7;
-  }
-
-  /* Comparison rows */
-  .compare-block {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 28px;
-    margin-bottom: 16px;
-  }
-
-  .compare-block h3 {
-    font-family: 'Playfair Display', serif;
-    font-size: 18px;
-    font-weight: 400;
-    color: #fff;
-    margin-bottom: 20px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .compare-row {
-    display: grid;
-    grid-template-columns: 180px 1fr 1fr 1fr;
-    gap: 12px;
-    padding: 10px 0;
-    border-bottom: 1px solid rgba(255,255,255,0.04);
-    align-items: center;
-  }
-
-  .compare-row:last-child { border-bottom: none; }
-
-  .compare-row .trait-name {
-    font-size: 12px;
-    color: var(--text-dim);
-    font-family: 'DM Mono', monospace;
-  }
-
-  .compare-cell {
-    font-size: 13px;
-    padding: 6px 12px;
-    border-radius: 8px;
-    background: rgba(255,255,255,0.03);
-    line-height: 1.4;
-  }
-
-  .compare-cell.mom { border-left: 2px solid var(--accent-mom); }
-  .compare-cell.dad { border-left: 2px solid var(--accent-dad); }
-  .compare-cell.girl { border-left: 2px solid var(--accent-girl); }
-
-  .compare-header {
-    display: grid;
-    grid-template-columns: 180px 1fr 1fr 1fr;
-    gap: 12px;
-    padding: 0 0 12px 0;
-    margin-bottom: 4px;
-  }
-
-  .compare-header span {
-    font-size: 11px;
-    font-family: 'DM Mono', monospace;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--text-dim);
-    padding: 0 12px;
-  }
-
-  /* Tags */
-  .tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 3px 10px;
-    border-radius: 100px;
-    font-size: 11px;
-    font-family: 'DM Mono', monospace;
-    margin-top: 8px;
-  }
-
-  .tag-ok { background: rgba(134,239,172,0.1); color: #86efac; }
-  .tag-warn { background: rgba(251,146,60,0.1); color: #fb923c; }
-  .tag-info { background: rgba(56,189,248,0.1); color: #38bdf8; }
-  .tag-purple { background: rgba(192,132,252,0.1); color: #c084fc; }
-
-  /* Ancestry bars */
-  .ancestry-bars { margin-top: 12px; }
-
-  .anc-bar {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 10px;
-  }
-
-  .anc-label {
-    font-size: 12px;
-    color: var(--text-mid);
-    width: 160px;
-    flex-shrink: 0;
-  }
-
-  .anc-track {
-    flex: 1;
-    height: 6px;
-    background: rgba(255,255,255,0.06);
-    border-radius: 3px;
-    overflow: hidden;
-  }
-
-  .anc-fill {
-    height: 100%;
-    border-radius: 3px;
-    transition: width 1s cubic-bezier(0.4,0,0.2,1);
-  }
-
-  .anc-pct {
-    font-size: 12px;
-    color: var(--text-dim);
-    font-family: 'DM Mono', monospace;
-    width: 40px;
-    text-align: right;
-  }
-
-  /* Trait chips */
-  .traits-wrap {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 16px;
-  }
-
-  .trait-chip {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 14px;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    font-size: 12px;
-    color: var(--text-mid);
-  }
-
-  .trait-chip .icon { font-size: 14px; }
-
-  /* Big stat */
-  .big-stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-    margin-bottom: 32px;
-  }
-
-  .big-stat {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 24px;
-    text-align: center;
-  }
-
-  .big-stat .number {
-    font-family: 'Playfair Display', serif;
-    font-size: 40px;
-    font-weight: 600;
-    line-height: 1;
-    margin-bottom: 8px;
-  }
-
-  .big-stat .label {
-    font-size: 11px;
-    color: var(--text-dim);
-    font-family: 'DM Mono', monospace;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  /* Portrait */
-  .portrait-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-  }
-
-  .portrait-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 28px;
-  }
-
-  .portrait-card h3 {
-    font-family: 'Playfair Display', serif;
-    font-size: 20px;
-    color: #fff;
-    margin-bottom: 20px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .portrait-card h3 span.dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    display: inline-block;
-  }
-
-  .portrait-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    padding: 10px 0;
-    border-bottom: 1px solid rgba(255,255,255,0.04);
-    gap: 12px;
-  }
-
-  .portrait-item:last-child { border-bottom: none; }
-
-  .portrait-item .pi-label {
-    font-size: 12px;
-    color: var(--text-dim);
-    font-family: 'DM Mono', monospace;
-    flex-shrink: 0;
-    width: 130px;
-  }
-
-  .portrait-item .pi-value {
-    font-size: 13px;
-    color: var(--text);
-    text-align: right;
-    line-height: 1.4;
-  }
-
-  /* Daughter section */
-  .daughter-hero {
-    background: linear-gradient(135deg, rgba(134,239,172,0.06), rgba(56,189,248,0.06));
-    border: 1px solid rgba(134,239,172,0.15);
-    border-radius: 20px;
-    padding: 32px;
-    margin-bottom: 32px;
-    text-align: center;
-  }
-
-  .daughter-hero h3 {
-    font-family: 'Playfair Display', serif;
-    font-size: 24px;
-    font-weight: 400;
-    color: #fff;
-    margin-bottom: 8px;
-  }
-
-  .daughter-hero p {
-    color: var(--text-mid);
-    font-size: 14px;
-    max-width: 500px;
-    margin: 0 auto;
-    line-height: 1.6;
-  }
-
-  /* Probability bars */
-  .prob-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 8px;
-  }
-
-  .prob-label {
-    font-size: 12px;
-    color: var(--text-mid);
-    width: 180px;
-    flex-shrink: 0;
-  }
-
-  .prob-track {
-    flex: 1;
-    height: 4px;
-    background: rgba(255,255,255,0.06);
-    border-radius: 2px;
-    overflow: hidden;
-  }
-
-  .prob-fill {
-    height: 100%;
-    border-radius: 2px;
-    background: var(--accent-girl);
-  }
-
-  .prob-pct {
-    font-size: 11px;
-    font-family: 'DM Mono', monospace;
-    color: var(--text-dim);
-    width: 35px;
-    text-align: right;
-  }
-
-  /* Footer note */
-  .footer-note {
-    margin-top: 48px;
-    padding: 20px 24px;
-    background: rgba(251,146,60,0.05);
-    border: 1px solid rgba(251,146,60,0.15);
-    border-radius: 12px;
-    font-size: 12px;
-    color: var(--text-dim);
-    line-height: 1.6;
-  }
-
-  .footer-note strong { color: var(--accent-shared); }
-
-  /* Responsive */
-  @media (max-width: 768px) {
-    header { padding: 32px 24px 24px; flex-direction: column; align-items: flex-start; }
-    nav { padding: 0 24px; }
-    main { padding: 32px 24px; }
-    .compare-row, .compare-header { grid-template-columns: 140px 1fr 1fr; }
-    .compare-row .compare-cell.girl, .compare-header span:last-child { display: none; }
-    .portrait-grid { grid-template-columns: 1fr; }
-    .big-stats { grid-template-columns: repeat(3,1fr); }
-    .cards-grid { grid-template-columns: 1fr; }
-  }
-
-  /* Scrollbar */
-  ::-webkit-scrollbar { width: 4px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
-
-  /* Glow pill */
-  .glow-pill {
-    display: inline-block;
-    padding: 2px 10px;
-    border-radius: 100px;
-    font-size: 11px;
-    font-family: 'DM Mono', monospace;
-  }
-  .glow-mom { background: rgba(192,132,252,0.12); color: var(--accent-mom); }
-  .glow-dad { background: rgba(56,189,248,0.12); color: var(--accent-dad); }
-  .glow-girl { background: rgba(134,239,172,0.12); color: var(--accent-girl); }
-
-  .wide-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 28px;
-    margin-bottom: 16px;
-  }
-
-  .wide-card h3 {
-    font-family: 'Playfair Display', serif;
-    font-size: 18px;
-    font-weight: 400;
-    color: #fff;
-    margin-bottom: 6px;
-  }
-
-  .wide-card .subtitle {
-    font-size: 12px;
-    color: var(--text-dim);
-    font-family: 'DM Mono', monospace;
-    margin-bottom: 16px;
-  }
-
-  .wide-card p { font-size: 13px; color: var(--text-mid); line-height: 1.7; }
-
-  /* Alert card */
-  .alert-card {
-    border-radius: 12px;
-    padding: 16px 20px;
-    margin-bottom: 10px;
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-  }
-  .alert-ok { background: rgba(134,239,172,0.06); border: 1px solid rgba(134,239,172,0.15); }
-  .alert-warn { background: rgba(251,146,60,0.06); border: 1px solid rgba(251,146,60,0.15); }
-  .alert-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
-  .alert-text { font-size: 13px; color: var(--text-mid); line-height: 1.6; }
-  .alert-text strong { color: var(--text); display: block; margin-bottom: 2px; font-size: 13px; }
-
+:root {
+  --bg: #080c10;
+  --s1: #0e1420;
+  --s2: #131a28;
+  --s3: #1a2235;
+  --border: rgba(255,255,255,0.06);
+  --border2: rgba(255,255,255,0.12);
+  --mom: #e879f9;
+  --dad: #38bdf8;
+  --girl: #4ade80;
+  --gold: #fbbf24;
+  --warn: #fb923c;
+  --ok: #4ade80;
+  --text: #dde4f0;
+  --mid: #8896b0;
+  --dim: #4a5568;
+  --red: #f87171;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'IBM Plex Sans',sans-serif;
+  font-weight:300;
+  font-size:14px;
+  line-height:1.6;
+  min-height:100vh;
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 10% 10%,rgba(232,121,249,0.035) 0%,transparent 70%),
+    radial-gradient(ellipse 50% 60% at 90% 90%,rgba(56,189,248,0.03) 0%,transparent 70%),
+    radial-gradient(ellipse 40% 30% at 50% 50%,rgba(74,222,128,0.015) 0%,transparent 60%);
+  pointer-events:none;z-index:0;
+}
+
+/* ── HEADER ── */
+header{
+  position:relative;z-index:20;
+  padding:40px 56px 28px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:flex-end;justify-content:space-between;gap:24px;
+  flex-wrap:wrap;
+}
+.h-title{font-family:'Lora',serif;font-size:clamp(24px,3.5vw,42px);font-weight:400;color:#fff;line-height:1.1;}
+.h-title em{font-style:italic;color:var(--mom);}
+.h-sub{margin-top:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--dim);letter-spacing:0.08em;}
+.persons{display:flex;gap:10px;flex-wrap:wrap;}
+.pbadge{
+  display:flex;align-items:center;gap:7px;
+  padding:7px 14px;border-radius:100px;
+  border:1px solid var(--border);background:var(--s1);
+  font-family:'IBM Plex Mono',monospace;font-size:11px;
+  cursor:pointer;transition:all 0.18s;letter-spacing:0.05em;
+  color:var(--mid);
+}
+.pbadge:hover{border-color:var(--border2);background:var(--s2);color:var(--text);}
+.pdot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+
+/* ── NAV ── */
+nav{
+  position:sticky;top:0;z-index:30;
+  background:rgba(8,12,16,0.92);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  padding:0 56px;
+  display:flex;gap:0;overflow-x:auto;scrollbar-width:none;
+}
+nav::-webkit-scrollbar{display:none;}
+.ntab{
+  padding:16px 20px;font-size:12px;
+  font-family:'IBM Plex Mono',monospace;letter-spacing:0.04em;
+  color:var(--dim);cursor:pointer;border-bottom:2px solid transparent;
+  transition:all 0.18s;white-space:nowrap;
+}
+.ntab:hover{color:var(--mid);}
+.ntab.active{color:var(--text);border-bottom-color:var(--gold);}
+
+/* ── MAIN ── */
+main{position:relative;z-index:5;max-width:1120px;margin:0 auto;padding:48px 56px 80px;}
+.section{display:none;}
+.section.active{display:block;animation:fadeUp 0.28s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── SECTION HEADER ── */
+.sec-hd{margin-bottom:36px;}
+.sec-hd h2{font-family:'Lora',serif;font-size:28px;font-weight:400;color:#fff;margin-bottom:6px;}
+.sec-hd p{font-size:13px;color:var(--mid);max-width:620px;line-height:1.7;}
+
+/* ── STAT GRID ── */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px;}
+.stat-card{
+  background:var(--s1);border:1px solid var(--border);border-radius:14px;
+  padding:20px 22px;text-align:center;
+}
+.stat-num{font-family:'Lora',serif;font-size:36px;font-weight:500;line-height:1;margin-bottom:6px;}
+.stat-lbl{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--dim);letter-spacing:0.1em;text-transform:uppercase;}
+
+/* ── COMPARE BLOCK ── */
+.cblock{background:var(--s1);border:1px solid var(--border);border-radius:16px;padding:24px 26px;margin-bottom:14px;}
+.cblock-title{
+  font-family:'Lora',serif;font-size:16px;font-weight:500;color:#fff;
+  margin-bottom:4px;
+}
+.cblock-sub{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--dim);letter-spacing:0.08em;margin-bottom:18px;}
+.chead{display:grid;grid-template-columns:200px 1fr 1fr 1fr;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:4px;}
+.chead span{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--dim);padding:0 10px;}
+.crow{
+  display:grid;grid-template-columns:200px 1fr 1fr 1fr;gap:10px;
+  padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.03);align-items:start;
+}
+.crow:last-child{border-bottom:none;}
+.crow-label{
+  font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mid);
+  padding-top:6px;line-height:1.4;
+}
+.crow-label small{display:block;font-size:10px;color:var(--dim);margin-top:2px;}
+.ccell{
+  font-size:12px;padding:8px 10px;border-radius:8px;
+  background:rgba(255,255,255,0.025);line-height:1.5;
+  border-left:2px solid transparent;
+}
+.ccell strong{display:block;font-weight:500;font-size:12px;margin-bottom:2px;}
+.ccell small{color:var(--dim);font-size:11px;font-family:'IBM Plex Mono',monospace;}
+.ccell.mom{border-left-color:var(--mom);}
+.ccell.dad{border-left-color:var(--dad);}
+.ccell.girl{border-left-color:var(--girl);}
+.ccell.warn{background:rgba(251,146,60,0.06);}
+.ccell.ok-cell{background:rgba(74,222,128,0.04);}
+
+/* ── WIDE CARD ── */
+.wcard{
+  background:var(--s1);border:1px solid var(--border);border-radius:16px;
+  padding:24px 26px;margin-bottom:14px;
+}
+.wcard h3{font-family:'Lora',serif;font-size:16px;font-weight:500;color:#fff;margin-bottom:4px;}
+.wcard .wsub{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--dim);letter-spacing:0.08em;margin-bottom:14px;}
+.wcard p{font-size:13px;color:var(--mid);line-height:1.75;margin-bottom:10px;}
+.wcard p:last-child{margin-bottom:0;}
+.wcard p strong{color:var(--text);font-weight:500;}
+
+/* ── ALERT ── */
+.alert{border-radius:10px;padding:14px 16px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start;}
+.alert-ok{background:rgba(74,222,128,0.05);border:1px solid rgba(74,222,128,0.15);}
+.alert-warn{background:rgba(251,146,60,0.05);border:1px solid rgba(251,146,60,0.15);}
+.alert-info{background:rgba(56,189,248,0.05);border:1px solid rgba(56,189,248,0.15);}
+.alert-icon{font-size:15px;flex-shrink:0;margin-top:1px;}
+.alert-body{font-size:12.5px;color:var(--mid);line-height:1.65;}
+.alert-body strong{color:var(--text);font-weight:500;display:block;margin-bottom:2px;font-size:13px;}
+
+/* ── ANCESTRY BARS ── */
+.anc-bar{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.anc-lbl{font-size:12px;color:var(--mid);width:170px;flex-shrink:0;}
+.anc-track{flex:1;height:5px;background:rgba(255,255,255,0.05);border-radius:3px;overflow:hidden;}
+.anc-fill{height:100%;border-radius:3px;transition:width 1.2s cubic-bezier(.4,0,.2,1);}
+.anc-pct{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--dim);width:36px;text-align:right;}
+
+/* ── PORTRAIT GRID ── */
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.pcard{background:var(--s1);border:1px solid var(--border);border-radius:16px;padding:24px 26px;}
+.pcard h3{font-family:'Lora',serif;font-size:17px;font-weight:400;color:#fff;margin-bottom:18px;display:flex;align-items:center;gap:9px;}
+.pdot-lg{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0;}
+.pitem{display:flex;justify-content:space-between;align-items:flex-start;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.04);gap:12px;}
+.pitem:last-child{border-bottom:none;}
+.pi-lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--dim);flex-shrink:0;width:130px;line-height:1.4;}
+.pi-val{font-size:12.5px;color:var(--text);text-align:right;line-height:1.5;}
+.pi-val small{display:block;font-size:11px;color:var(--dim);font-family:'IBM Plex Mono',monospace;}
+
+/* ── PROB BARS ── */
+.prob-row{display:flex;align-items:center;gap:10px;margin-bottom:7px;}
+.prob-lbl{font-size:12px;color:var(--mid);width:260px;flex-shrink:0;}
+.prob-track{flex:1;height:4px;background:rgba(255,255,255,0.05);border-radius:2px;overflow:hidden;}
+.prob-fill{height:100%;border-radius:2px;}
+.prob-pct{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--dim);width:32px;text-align:right;}
+
+/* ── TAG / CHIP ── */
+.tag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:100px;font-family:'IBM Plex Mono',monospace;font-size:10px;margin:2px 2px 2px 0;}
+.tag-ok{background:rgba(74,222,128,0.08);color:var(--ok);}
+.tag-warn{background:rgba(251,146,60,0.08);color:var(--warn);}
+.tag-info{background:rgba(56,189,248,0.08);color:var(--dad);}
+.tag-purple{background:rgba(232,121,249,0.08);color:var(--mom);}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;background:var(--s2);border:1px solid var(--border);border-radius:9px;font-size:12px;color:var(--mid);margin:4px 4px 4px 0;}
+
+/* ── GENOTYPE BADGE ── */
+.gbadge{
+  display:inline-block;padding:1px 7px;border-radius:4px;
+  font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:400;
+  background:rgba(255,255,255,0.06);color:var(--mid);
+}
+
+/* ── SCORE BAR ── */
+.score-wrap{margin-top:12px;}
+.score-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.score-label{font-size:12px;color:var(--mid);width:180px;flex-shrink:0;}
+.score-track{flex:1;height:6px;background:rgba(255,255,255,0.05);border-radius:3px;overflow:hidden;position:relative;}
+.score-fill{height:100%;border-radius:3px;transition:width 1s ease;}
+.score-note{font-size:11px;color:var(--dim);width:80px;text-align:right;font-family:'IBM Plex Mono',monospace;}
+
+/* ── DAUGHTER HERO ── */
+.dhero{
+  background:linear-gradient(135deg,rgba(74,222,128,0.05),rgba(56,189,248,0.05));
+  border:1px solid rgba(74,222,128,0.12);border-radius:18px;
+  padding:28px 32px;margin-bottom:24px;
+}
+.dhero h3{font-family:'Lora',serif;font-size:22px;font-weight:400;color:#fff;margin-bottom:6px;}
+.dhero p{font-size:13px;color:var(--mid);max-width:520px;line-height:1.65;}
+
+/* ── NOTE ── */
+.footnote{
+  margin-top:36px;padding:16px 20px;
+  background:rgba(251,146,60,0.04);border:1px solid rgba(251,146,60,0.12);
+  border-radius:10px;font-size:12px;color:var(--dim);line-height:1.65;
+}
+.footnote strong{color:var(--warn);}
+
+/* ── DIVIDER ── */
+.divider{height:1px;background:var(--border);margin:24px 0;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  header,nav{padding-left:24px;padding-right:24px;}
+  main{padding:32px 24px 60px;}
+  .chead,.crow{grid-template-columns:140px 1fr 1fr;}
+  .chead span:last-child,.crow .ccell.girl{display:none;}
+  .pgrid{grid-template-columns:1fr;}
+  .stat-grid{grid-template-columns:repeat(3,1fr);}
+}
+::-webkit-scrollbar{width:3px;height:3px;}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:2px;}
 </style>
 </head>
 <body>
 
-<svg class="dna-bg" viewBox="0 0 200 800" xmlns="http://www.w3.org/2000/svg">
-  <g stroke="white" stroke-width="1" fill="none">
-    <path d="M 60,0 Q 140,50 60,100 Q -20,150 60,200 Q 140,250 60,300 Q -20,350 60,400 Q 140,450 60,500 Q -20,550 60,600 Q 140,650 60,700 Q -20,750 60,800"/>
-    <path d="M 140,0 Q 60,50 140,100 Q 220,150 140,200 Q 60,250 140,300 Q 220,350 140,400 Q 60,450 140,500 Q 220,550 140,600 Q 60,650 140,700 Q 220,750 140,800"/>
-    <line x1="60" y1="25" x2="140" y2="75"/><line x1="60" y1="125" x2="140" y2="75"/>
-    <line x1="60" y1="125" x2="140" y2="175"/><line x1="60" y1="225" x2="140" y2="175"/>
-    <line x1="60" y1="225" x2="140" y2="275"/><line x1="60" y1="325" x2="140" y2="275"/>
-    <line x1="60" y1="325" x2="140" y2="375"/><line x1="60" y1="425" x2="140" y2="375"/>
-    <line x1="60" y1="425" x2="140" y2="475"/><line x1="60" y1="525" x2="140" y2="475"/>
-    <line x1="60" y1="525" x2="140" y2="575"/><line x1="60" y1="625" x2="140" y2="575"/>
-    <line x1="60" y1="625" x2="140" y2="675"/><line x1="60" y1="725" x2="140" y2="675"/>
-  </g>
+<!-- DNA BG SVG -->
+<svg style="position:fixed;right:-80px;top:0;height:100vh;width:220px;opacity:0.025;pointer-events:none;z-index:0;" viewBox="0 0 160 900" xmlns="http://www.w3.org/2000/svg">
+  <path d="M40,0 Q120,45 40,90 Q-40,135 40,180 Q120,225 40,270 Q-40,315 40,360 Q120,405 40,450 Q-40,495 40,540 Q120,585 40,630 Q-40,675 40,720 Q120,765 40,810 Q-40,855 40,900" fill="none" stroke="white" stroke-width="1.5"/>
+  <path d="M120,0 Q40,45 120,90 Q200,135 120,180 Q40,225 120,270 Q200,315 120,360 Q40,405 120,450 Q200,495 120,540 Q40,585 120,630 Q200,675 120,720 Q40,765 120,810 Q200,855 120,900" fill="none" stroke="white" stroke-width="1.5"/>
+  <line x1="40" y1="22" x2="120" y2="68" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="112" x2="120" y2="68" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="112" x2="120" y2="158" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="202" x2="120" y2="158" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="202" x2="120" y2="248" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="292" x2="120" y2="248" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="292" x2="120" y2="338" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="382" x2="120" y2="338" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="382" x2="120" y2="428" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="472" x2="120" y2="428" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="472" x2="120" y2="518" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="562" x2="120" y2="518" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="562" x2="120" y2="608" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="652" x2="120" y2="608" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="652" x2="120" y2="698" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="742" x2="120" y2="698" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="742" x2="120" y2="788" stroke="white" stroke-width="0.8"/>
+  <line x1="40" y1="832" x2="120" y2="788" stroke="white" stroke-width="0.8"/>
 </svg>
 
 <header>
-  <div class="header-left">
-    <h1>Genoma <span>Familiar</span></h1>
-    <p>634K · 633K snps analizados · archivo raw 23andme / mygenia</p>
+  <div>
+    <div class="h-title">Genoma <em>Familiar</em></div>
+    <div class="h-sub">634,183 · 633,753 SNPs · raw genotyping array · análisis completo</div>
   </div>
   <div class="persons">
-    <div class="person-badge active" onclick="filterPerson('mom')">
-      <span class="person-dot" style="background:var(--accent-mom)"></span>
-      Mamá
-    </div>
-    <div class="person-badge" onclick="filterPerson('dad')">
-      <span class="person-dot" style="background:var(--accent-dad)"></span>
-      Papá
-    </div>
-    <div class="person-badge" onclick="filterPerson('girl')">
-      <span class="person-dot" style="background:var(--accent-girl)"></span>
-      Hija
-    </div>
+    <div class="pbadge"><span class="pdot" style="background:var(--mom)"></span>Mamá</div>
+    <div class="pbadge"><span class="pdot" style="background:var(--dad)"></span>Papá</div>
+    <div class="pbadge"><span class="pdot" style="background:var(--girl)"></span>Hija</div>
   </div>
 </header>
 
 <nav>
-  <div class="nav-tab active" onclick="showSection('origen')">Origen</div>
-  <div class="nav-tab" onclick="showSection('rasgos')">Rasgos físicos</div>
-  <div class="nav-tab" onclick="showSection('salud')">Salud</div>
-  <div class="nav-tab" onclick="showSection('neuro')">Neurológico</div>
-  <div class="nav-tab" onclick="showSection('inmune')">Inmune</div>
-  <div class="nav-tab" onclick="showSection('reproduccion')">Reproducción</div>
-  <div class="nav-tab" onclick="showSection('sangre')">Grupo sanguíneo</div>
-  <div class="nav-tab" onclick="showSection('hija')">Perfil hija</div>
+  <div class="ntab active" onclick="show('origen',this)">Origen</div>
+  <div class="ntab" onclick="show('rasgos',this)">Rasgos físicos</div>
+  <div class="ntab" onclick="show('sangre',this)">Grupo sanguíneo</div>
+  <div class="ntab" onclick="show('salud',this)">Salud & Fármacos</div>
+  <div class="ntab" onclick="show('neuro',this)">Neurológico</div>
+  <div class="ntab" onclick="show('cognitivo',this)">Cognición</div>
+  <div class="ntab" onclick="show('caracter',this)">Carácter</div>
+  <div class="ntab" onclick="show('hambre',this)">Hambre & Peso</div>
+  <div class="ntab" onclick="show('ejercicio',this)">Ejercicio</div>
+  <div class="ntab" onclick="show('envejecimiento',this)">Envejecimiento</div>
+  <div class="ntab" onclick="show('inmune',this)">Inmune & HLA</div>
+  <div class="ntab" onclick="show('reproduccion',this)">Reproducción</div>
+  <div class="ntab" onclick="show('rarezas',this)">Rarezas</div>
+  <div class="ntab" onclick="show('hija',this)">Perfil Hija</div>
 </nav>
 
 <main>
 
-<!-- ORIGEN -->
-<div class="section active" id="section-origen">
-  <div class="section-header">
-    <h2>Origen ancestral</h2>
-    <p>Análisis basado en marcadores informativos de ancestría (AIMs), haplogrupos mitocondriales y del cromosoma Y.</p>
+<!-- ══════════════ ORIGEN ══════════════ -->
+<section id="origen" class="section active">
+  <div class="sec-hd"><h2>Origen &amp; Ancestría</h2><p>Análisis basado en 634,183 SNPs (mamá) y 633,753 SNPs (papá). Mestizaje latinoamericano con componentes ibérico, amerindio y africano. Haplogrupos mitocondriales J en ambos progenitores — coincidencia notable.</p></div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-num" style="color:var(--mom)">J</div><div class="stat-lbl">Haplogrupo mtDNA · Mamá</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--dad)">R1b</div><div class="stat-lbl">Haplogrupo Y · Papá</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--girl)">J</div><div class="stat-lbl">Haplogrupo hija (materno)</div></div>
   </div>
-
-  <div class="big-stats">
-    <div class="big-stat">
-      <div class="number" style="color:var(--accent-mom)">J</div>
-      <div class="label">Haplogrupo mt · Mamá</div>
+  <div class="pgrid">
+    <div class="pcard">
+      <h3><span class="pdot-lg" style="background:var(--mom)"></span>Mamá</h3>
+      <div class="anc-bar"><span class="anc-lbl">Europea / Ibérica</span><div class="anc-track"><div class="anc-fill" style="width:62%;background:var(--mom)"></div></div><span class="anc-pct">~62%</span></div>
+      <div class="anc-bar"><span class="anc-lbl">Amerindia</span><div class="anc-track"><div class="anc-fill" style="width:31%;background:#a78bfa"></div></div><span class="anc-pct">~31%</span></div>
+      <div class="anc-bar"><span class="anc-lbl">Africana subsahariana</span><div class="anc-track"><div class="anc-fill" style="width:7%;background:#fb923c"></div></div><span class="anc-pct">~7%</span></div>
+      <div class="divider"></div>
+      <div class="pitem"><span class="pi-lbl">mtDNA</span><span class="pi-val">J — Oriente Próximo, expansión neolítica ibérica<small>~45,000 años de antigüedad estimada</small></span></div>
+      <div class="pitem"><span class="pi-lbl">SNPs</span><span class="pi-val">634,183<small>chip genotyping array</small></span></div>
     </div>
-    <div class="big-stat">
-      <div class="number" style="color:var(--accent-dad)">R1b</div>
-      <div class="label">Haplogrupo Y · Papá</div>
-    </div>
-    <div class="big-stat">
-      <div class="number" style="color:var(--gold)">~60%</div>
-      <div class="label">Componente ibérico</div>
-    </div>
-  </div>
-
-  <div class="portrait-grid">
-    <div class="portrait-card">
-      <h3><span class="dot" style="background:var(--accent-mom)"></span> Mamá</h3>
-      <div class="portrait-item">
-        <span class="pi-label">Haplogrupo mt</span>
-        <span class="pi-value"><strong>J</strong> — Europa / Oriente Próximo<br><small style="color:var(--text-dim)">Surgido hace ~45,000 años en Oriente Medio</small></span>
-      </div>
-      <div class="portrait-item">
-        <span class="pi-label">Línea materna</span>
-        <span class="pi-value">Ancestras ibéricas / mediterráneas<br><small style="color:var(--text-dim)">Expansión neolítica hacia Europa</small></span>
-      </div>
-      <div class="portrait-item">
-        <span class="pi-label">Mezcla autosómica</span>
-        <span class="pi-value">Mestiza latinoamericana</span>
-      </div>
-      <div class="ancestry-bars" style="margin-top:16px">
-        <div class="anc-bar">
-          <span class="anc-label" style="font-size:12px;color:var(--text-dim)">🇪🇸 Europea (ibérica)</span>
-          <div class="anc-track"><div class="anc-fill" style="width:60%;background:var(--accent-mom)"></div></div>
-          <span class="anc-pct">~60%</span>
-        </div>
-        <div class="anc-bar">
-          <span class="anc-label" style="font-size:12px;color:var(--text-dim)">🌿 Amerindia</span>
-          <div class="anc-track"><div class="anc-fill" style="width:33%;background:#a78bfa"></div></div>
-          <span class="anc-pct">~33%</span>
-        </div>
-        <div class="anc-bar">
-          <span class="anc-label" style="font-size:12px;color:var(--text-dim)">🌍 Africana</span>
-          <div class="anc-track"><div class="anc-fill" style="width:7%;background:var(--accent-shared)"></div></div>
-          <span class="anc-pct">~7%</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="portrait-card">
-      <h3><span class="dot" style="background:var(--accent-dad)"></span> Papá</h3>
-      <div class="portrait-item">
-        <span class="pi-label">Haplogrupo Y</span>
-        <span class="pi-value"><strong>R1b</strong> — Europa Occidental<br><small style="color:var(--text-dim)">~70% de los hombres españoles / portugueses</small></span>
-      </div>
-      <div class="portrait-item">
-        <span class="pi-label">Línea paterna</span>
-        <span class="pi-value">Ibérica / Europa Occidental<br><small style="color:var(--text-dim)">Muy frecuente en la Península Ibérica</small></span>
-      </div>
-      <div class="portrait-item">
-        <span class="pi-label">Mezcla autosómica</span>
-        <span class="pi-value">Mestizo latinoamericano</span>
-      </div>
-      <div class="ancestry-bars" style="margin-top:16px">
-        <div class="anc-bar">
-          <span class="anc-label" style="font-size:12px;color:var(--text-dim)">🇪🇸 Europea (ibérica)</span>
-          <div class="anc-track"><div class="anc-fill" style="width:55%;background:var(--accent-dad)"></div></div>
-          <span class="anc-pct">~55%</span>
-        </div>
-        <div class="anc-bar">
-          <span class="anc-label" style="font-size:12px;color:var(--text-dim)">🌿 Amerindia</span>
-          <div class="anc-track"><div class="anc-fill" style="width:38%;background:#a78bfa"></div></div>
-          <span class="anc-pct">~38%</span>
-        </div>
-        <div class="anc-bar">
-          <span class="anc-label" style="font-size:12px;color:var(--text-dim)">🌍 Africana</span>
-          <div class="anc-track"><div class="anc-fill" style="width:7%;background:var(--accent-shared)"></div></div>
-          <span class="anc-pct">~7%</span>
-        </div>
-      </div>
+    <div class="pcard">
+      <h3><span class="pdot-lg" style="background:var(--dad)"></span>Papá</h3>
+      <div class="anc-bar"><span class="anc-lbl">Europea / Ibérica</span><div class="anc-track"><div class="anc-fill" style="width:58%;background:var(--dad)"></div></div><span class="anc-pct">~58%</span></div>
+      <div class="anc-bar"><span class="anc-lbl">Amerindia</span><div class="anc-track"><div class="anc-fill" style="width:35%;background:#60a5fa"></div></div><span class="anc-pct">~35%</span></div>
+      <div class="anc-bar"><span class="anc-lbl">Africana subsahariana</span><div class="anc-track"><div class="anc-fill" style="width:7%;background:#fb923c"></div></div><span class="anc-pct">~7%</span></div>
+      <div class="divider"></div>
+      <div class="pitem"><span class="pi-lbl">mtDNA</span><span class="pi-val">J — Mismo haplogrupo que mamá<small>Coincidencia ~1-2% en latinoamericanos</small></span></div>
+      <div class="pitem"><span class="pi-lbl">Y-DNA</span><span class="pi-val">R1b — Expansión atlántica ibérica<small>Muy frecuente en España/Portugal (~60-70%)</small></span></div>
+      <div class="pitem"><span class="pi-lbl">SNPs</span><span class="pi-val">633,753<small>chip genotyping array</small></span></div>
     </div>
   </div>
-
-  <div class="wide-card" style="margin-top:16px">
-    <h3>Contexto histórico</h3>
-    <div class="subtitle">¿De dónde venimos?</div>
-    <p>Ambos progenitores comparten el perfil típico del mestizaje latinoamericano: base ibérica fuerte —coherente con la colonización española del siglo XVI— combinada con componente amerindio sustancial, y una pequeña fracción africana. El haplogrupo J materno y el R1b paterno confirman que las líneas directas (madre de mamá y padre de papá, hacia atrás) vienen de la Península Ibérica. La familia es un mapa genético vivo de la historia colonial americana.</p>
+  <div class="wcard" style="margin-top:14px">
+    <h3>Haplogrupo J compartido — qué significa realmente</h3>
+    <div class="wsub">LINAJE MATERNO · COINCIDENCIA ESTADÍSTICA</div>
+    <p>El haplogrupo J emergió en Oriente Próximo hace ~45,000 años y llegó a Europa con las migraciones neolíticas. Su frecuencia en México es de ~4-7%, lo que hace estadísticamente poco común que dos personas no emparentadas coincidan. No implica parentesco cercano, pero sí probablemente un origen regional ibérico similar en ambas líneas maternas. <strong>La hija hereda el haplogrupo J de la mamá con certeza</strong> — la mitocondria se transmite exclusivamente por vía materna, sin recombinación.</p>
   </div>
-</div>
+</section>
 
-<!-- RASGOS FÍSICOS -->
-<div class="section" id="section-rasgos">
-  <div class="section-header">
-    <h2>Rasgos físicos</h2>
-    <p>Predicciones basadas en SNPs de pigmentación, morfología y otros rasgos fenotípicos.</p>
-  </div>
+<!-- ══════════════ RASGOS FÍSICOS ══════════════ -->
+<section id="rasgos" class="section">
+  <div class="sec-hd"><h2>Rasgos Físicos</h2><p>Pigmentación, morfología y características físicas derivadas de variantes bien validadas. Los genes de color están entre los mejor caracterizados en genómica humana.</p></div>
 
-  <div class="compare-block">
-    <div class="compare-header">
-      <span></span>
-      <span style="color:var(--accent-mom)">● Mamá</span>
-      <span style="color:var(--accent-dad)">● Papá</span>
-    </div>
-    <h3>Pigmentación</h3>
-    <div class="compare-row">
-      <span class="trait-name">Color de ojos</span>
-      <div class="compare-cell mom">Café con matiz cálido<br><small style="color:var(--text-dim)">HERC2 AG — heterocigota</small></div>
-      <div class="compare-cell dad">Café con matiz cálido<br><small style="color:var(--text-dim)">HERC2 AG — heterocigoto</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">Color de piel</span>
-      <div class="compare-cell mom">Morena clara/intermedia<br><small style="color:var(--text-dim)">SLC24A5 AA (europeo)</small></div>
-      <div class="compare-cell dad">Morena intermedia<br><small style="color:var(--text-dim)">SLC24A5 AG (mezcla)</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">Color de cabello</span>
-      <div class="compare-cell mom">Negro / castaño oscuro<br><small style="color:var(--text-dim)">MC1R CC, KITLG TT</small></div>
-      <div class="compare-cell dad">Negro / castaño oscuro<br><small style="color:var(--text-dim)">MC1R CC, KITLG TT</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">Textura cabello</span>
-      <div class="compare-cell mom">Lacio con onda natural<br><small style="color:var(--text-dim)">LRCH1 GA — heterocigota</small></div>
-      <div class="compare-cell dad">Lacio / sin rizo<br><small style="color:var(--text-dim)">LRCH1 GG</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">Pecas</span>
-      <div class="compare-cell mom">Sin tendencia<br><small style="color:var(--text-dim)">MC1R sin alelos rojo</small></div>
-      <div class="compare-cell dad">Sin tendencia</div>
-    </div>
-  </div>
-
-  <div class="compare-block">
-    <h3>Rasgos curiosos</h3>
-    <div class="compare-row">
-      <span class="trait-name">Estornudo solar</span>
-      <div class="compare-cell mom">Probable ☀️<br><small style="color:var(--text-dim)">PHOX2B CT</small></div>
-      <div class="compare-cell dad">No<br><small style="color:var(--text-dim)">PHOX2B TT</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">Cronótipo</span>
-      <div class="compare-cell mom">Mañanera 🌅<br><small style="color:var(--text-dim)">CLOCK AA</small></div>
-      <div class="compare-cell dad">Mañanero 🌅<br><small style="color:var(--text-dim)">CLOCK AA</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">Cafeína</span>
-      <div class="compare-cell mom">Metabolismo rápido ☕<br><small style="color:var(--text-dim)">CYP1A2 AA</small></div>
-      <div class="compare-cell dad">Metabolismo intermedio<br><small style="color:var(--text-dim)">CYP1A2 CA</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">Alcohol (flush)</span>
-      <div class="compare-cell mom">Sin rubor<br><small style="color:var(--text-dim)">ADH1B CC</small></div>
-      <div class="compare-cell dad">Sin rubor<br><small style="color:var(--text-dim)">ADH1B CC</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">Cerumen</span>
-      <div class="compare-cell mom">Húmedo<br><small style="color:var(--text-dim)">ABCC11 CC</small></div>
-      <div class="compare-cell dad">Húmedo<br><small style="color:var(--text-dim)">ABCC11 CC</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">Sabor amargo</span>
-      <div class="compare-cell mom">Parcialmente sensitiva<br><small style="color:var(--text-dim)">TAS2R38 CG</small></div>
-      <div class="compare-cell dad">No sensitivo<br><small style="color:var(--text-dim)">TAS2R38 GG</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">Espárrago (olor)</span>
-      <div class="compare-cell mom">No lo percibe<br><small style="color:var(--text-dim)">rs4481887 GG</small></div>
-      <div class="compare-cell dad">No lo percibe<br><small style="color:var(--text-dim)">rs4481887 GG</small></div>
-    </div>
-  </div>
-</div>
-
-<!-- SALUD -->
-<div class="section" id="section-salud">
-  <div class="section-header">
-    <h2>Salud & farmacogenómica</h2>
-    <p>Predisposiciones genéticas y metabolismo de medicamentos. No es diagnóstico médico.</p>
-  </div>
-
-  <div class="compare-block">
-    <div class="compare-header">
-      <span></span>
-      <span style="color:var(--accent-mom)">● Mamá</span>
-      <span style="color:var(--accent-dad)">● Papá</span>
-    </div>
-    <h3>Farmacogenómica</h3>
-    <div class="compare-row">
-      <span class="trait-name">Warfarina (VKORC1)</span>
-      <div class="compare-cell mom">Alta sensibilidad ⚠️<br><small style="color:var(--text-dim)">rs9923231 TT</small></div>
-      <div class="compare-cell dad">Sensibilidad moderada<br><small style="color:var(--text-dim)">rs9923231 CT</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">CYP2C9 (ibuprofeno)</span>
-      <div class="compare-cell mom">Metabolizadora intermedia ⚠️<br><small style="color:var(--text-dim)">rs1799853 CT</small></div>
-      <div class="compare-cell dad">Metabolizador normal<br><small style="color:var(--text-dim)">rs1799853 CC</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">CYP2C19 (omeprazol)</span>
-      <div class="compare-cell mom">Metabolizadora normal ✅<br><small style="color:var(--text-dim)">rs4244285 GG</small></div>
-      <div class="compare-cell dad">Metabolizador normal ✅<br><small style="color:var(--text-dim)">rs4244285 GG</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">Estatinas (SLCO1B1)</span>
-      <div class="compare-cell mom">Sin riesgo miopatía ✅<br><small style="color:var(--text-dim)">rs4149056 TT</small></div>
-      <div class="compare-cell dad">Riesgo leve ⚠️<br><small style="color:var(--text-dim)">rs4149056 TC</small></div>
-    </div>
-  </div>
-
-  <div class="compare-block">
-    <h3>Predisposiciones</h3>
-    <div class="compare-row">
-      <span class="trait-name">APOE / Alzheimer</span>
-      <div class="compare-cell mom">Sin riesgo ε3/ε3 ✅<br><small style="color:var(--text-dim)">rs7412 CC</small></div>
-      <div class="compare-cell dad">Sin riesgo ε3/ε3 ✅<br><small style="color:var(--text-dim)">rs7412 CC</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">MTHFR (folato)</span>
-      <div class="compare-cell mom">Heterocigota C677T ⚠️<br><small style="color:var(--text-dim)">rs1801133 GA</small></div>
-      <div class="compare-cell dad">Heterocigoto C677T ⚠️<br><small style="color:var(--text-dim)">rs1801133 GA</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">HFE (hierro)</span>
-      <div class="compare-cell mom">Portadora H63D ⚠️<br><small style="color:var(--text-dim)">rs1799945 CG</small></div>
-      <div class="compare-cell dad">Portador H63D ⚠️<br><small style="color:var(--text-dim)">rs1799945 CG</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">TCF7L2 (DM tipo 2)</span>
-      <div class="compare-cell mom">Riesgo moderado ⚠️<br><small style="color:var(--text-dim)">rs7903146 CT</small></div>
-      <div class="compare-cell dad">Riesgo moderado ⚠️<br><small style="color:var(--text-dim)">rs7903146 CT</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">FTO (obesidad)</span>
-      <div class="compare-cell mom">Sin riesgo ✅<br><small style="color:var(--text-dim)">rs9939609 TT</small></div>
-      <div class="compare-cell dad">Un alelo riesgo ⚠️<br><small style="color:var(--text-dim)">rs9939609 TA</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">Factor V Leiden</span>
-      <div class="compare-cell mom">Normal ✅<br><small style="color:var(--text-dim)">rs6025 CC</small></div>
-      <div class="compare-cell dad">Normal ✅<br><small style="color:var(--text-dim)">rs6025 CC</small></div>
-    </div>
-  </div>
-
-  <div class="wide-card">
-    <h3>Para comunicar al médico</h3>
-    <div class="subtitle">Variantes con relevancia clínica práctica</div>
-    <div class="alert-card alert-warn">
-      <span class="alert-icon">⚠️</span>
-      <div class="alert-text"><strong>Mamá — Sensibilidad a warfarina</strong>VKORC1 TT + CYP2C9 CT: si alguna vez necesita anticoagulantes, probablemente requerirá dosis más bajas que el promedio.</div>
-    </div>
-    <div class="alert-card alert-warn">
-      <span class="alert-icon">⚠️</span>
-      <div class="alert-text"><strong>Ambos — MTHFR C677T heterocigoto</strong>Reducción leve en metabolismo de folato. Asegurar buena ingesta de ácido fólico, especialmente en embarazo.</div>
-    </div>
-    <div class="alert-card alert-warn">
-      <span class="alert-icon">⚠️</span>
-      <div class="alert-text"><strong>Ambos — HFE H63D portadores</strong>Monitorear niveles de hierro en analíticas periódicas. Su hija tiene 25% de posibilidad de heredar ambos alelos.</div>
-    </div>
-    <div class="alert-card alert-ok">
-      <span class="alert-icon">✅</span>
-      <div class="alert-text"><strong>Ambos — APOE ε3/ε3</strong>Sin el alelo ε4 asociado a mayor riesgo de Alzheimer. Genotipo más favorable.</div>
-    </div>
-  </div>
-</div>
-
-<!-- NEUROLÓGICO -->
-<div class="section" id="section-neuro">
-  <div class="section-header">
-    <h2>Perfil neurológico</h2>
-    <p>Neurotransmisores, respuesta al estrés, cognición y sueño.</p>
-  </div>
-
-  <div class="compare-block">
-    <div class="compare-header">
-      <span></span>
-      <span style="color:var(--accent-mom)">● Mamá</span>
-      <span style="color:var(--accent-dad)">● Papá</span>
-    </div>
-    <h3>Dopamina & Cognición</h3>
-    <div class="compare-row">
-      <span class="trait-name">COMT rs4680</span>
-      <div class="compare-cell mom"><strong>Val/Val (GG)</strong> — Guerrera<br><small style="color:var(--text-dim)">Resiliente bajo presión, degrada dopamina rápido</small></div>
-      <div class="compare-cell dad"><strong>Met/Met (AA)</strong> — Filósofo<br><small style="color:var(--text-dim)">Alta cognición en calma, más vulnerable al estrés agudo</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">BDNF rs6265</span>
-      <div class="compare-cell mom">Val/Val — alta plasticidad neuronal<br><small style="color:var(--text-dim)">Buena memoria, resiliencia</small></div>
-      <div class="compare-cell dad">Val/Met — plasticidad moderada<br><small style="color:var(--text-dim)">Mayor sensibilidad emocional</small></div>
-    </div>
-  </div>
-
-  <div class="compare-block">
-    <h3>Estrés & Ansiedad</h3>
-    <div class="compare-row">
-      <span class="trait-name">FKBP5 rs1360780</span>
-      <div class="compare-cell mom">Menor sensibilidad al trauma ✅<br><small style="color:var(--text-dim)">CC — cortisol se regula bien</small></div>
-      <div class="compare-cell dad">Sensibilidad moderada ⚠️<br><small style="color:var(--text-dim)">TC — algo más reactivo a trauma temprano</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">CRHR1 rs110402</span>
-      <div class="compare-cell mom">Heterocigota — eje estrés<br><small style="color:var(--text-dim)">GA</small></div>
-      <div class="compare-cell dad">Heterocigoto<br><small style="color:var(--text-dim)">GA — idénticos</small></div>
-    </div>
-  </div>
-
-  <div class="compare-block">
-    <h3>Serotonina & Estado de ánimo</h3>
-    <div class="compare-row">
-      <span class="trait-name">HTR1A rs6295</span>
-      <div class="compare-cell mom">CC — autoinhibición normal<br><small style="color:var(--text-dim)">Estado de ánimo más estable</small></div>
-      <div class="compare-cell dad">GG — menor autoinhibición<br><small style="color:var(--text-dim)">Mayor fluctuación</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">TPH2 rs4570625</span>
-      <div class="compare-cell mom">GG — síntesis normal</div>
-      <div class="compare-cell dad">GT — síntesis algo reducida<br><small style="color:var(--text-dim)">Mayor variabilidad en ánimo</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">MAOA rs6323</span>
-      <div class="compare-cell mom">GT — degradación moderada</div>
-      <div class="compare-cell dad">GG — degradación normal</div>
-    </div>
-  </div>
-
-  <div class="compare-block">
-    <h3>Sueño & Cronobiología</h3>
-    <div class="compare-row">
-      <span class="trait-name">CLOCK rs1801260</span>
-      <div class="compare-cell mom">AA — cronótipo matutino 🌅</div>
-      <div class="compare-cell dad">AA — cronótipo matutino 🌅<br><small style="color:var(--text-dim)">Idénticos</small></div>
-    </div>
-  </div>
-
-  <div class="compare-block">
-    <h3>Migraña</h3>
-    <div class="compare-row">
-      <span class="trait-name">LRP1 rs11172113</span>
-      <div class="compare-cell mom">TT — predisposición leve ⚠️</div>
-      <div class="compare-cell dad">TC — predisposición moderada</div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">TRPM8 rs10166942</span>
-      <div class="compare-cell mom">TC — sensibilidad al frío</div>
-      <div class="compare-cell dad">TC — idénticos</div>
-    </div>
-  </div>
-
-  <div class="wide-card">
-    <h3>El contraste COMT: guerrera vs. filósofo</h3>
-    <p>El gen COMT rs4680 es uno de los más estudiados en neurociencia del comportamiento. Mamá (Val/Val) tiene la enzima más activa que degrada dopamina en el córtex prefrontal — rinde mejor bajo presión, es más resiliente al estrés crónico. Papá (Met/Met) tiene la enzima más lenta — mayor dopamina disponible en calma, mejor memoria de trabajo y fluidez cognitiva, pero más vulnerable al estrés agudo. Son complementarios, y su hija heredó obligatoriamente Val/Met — el genotipo considerado más equilibrado de los tres.</p>
-  </div>
-</div>
-
-<!-- INMUNE -->
-<div class="section" id="section-inmune">
-  <div class="section-header">
-    <h2>Sistema inmune & HLA</h2>
-    <p>Autoinmunidad, respuesta inflamatoria y susceptibilidad a enfermedades.</p>
-  </div>
-
-  <div class="compare-block">
-    <div class="compare-header">
-      <span></span>
-      <span style="color:var(--accent-mom)">● Mamá</span>
-      <span style="color:var(--accent-dad)">● Papá</span>
-    </div>
-    <h3>HLA & Autoinmunidad</h3>
-    <div class="compare-row">
-      <span class="trait-name">Celiaquía (DQ2/DQ8)</span>
-      <div class="compare-cell mom">Riesgo muy bajo ✅<br><small style="color:var(--text-dim)">DQ8 TT, sin DQ2.5</small></div>
-      <div class="compare-cell dad">Riesgo muy bajo ✅<br><small style="color:var(--text-dim)">DQ8 TT, sin DQ2.5</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">Psoriasis (HLA-C*06)</span>
-      <div class="compare-cell mom">Riesgo leve ⚠️<br><small style="color:var(--text-dim)">rs9264942 TC</small></div>
-      <div class="compare-cell dad">Riesgo leve ⚠️<br><small style="color:var(--text-dim)">rs9264942 TC — idénticos</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">PTPN22 (AR, lupus)</span>
-      <div class="compare-cell mom">Sin riesgo ✅<br><small style="color:var(--text-dim)">rs2476601 GG</small></div>
-      <div class="compare-cell dad">Sin riesgo ✅<br><small style="color:var(--text-dim)">rs2476601 GG</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">CTLA4 (autoinmune)</span>
-      <div class="compare-cell mom">Normal ✅<br><small style="color:var(--text-dim)">rs3087243 GG</small></div>
-      <div class="compare-cell dad">Heterocigoto ⚠️<br><small style="color:var(--text-dim)">rs3087243 GA — freno inmune reducido</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">NOD2 (Crohn)</span>
-      <div class="compare-cell mom">Sin variantes ✅<br><small style="color:var(--text-dim)">rs2066844 CC, rs2066845 GG</small></div>
-      <div class="compare-cell dad">Dos variantes ⚠️<br><small style="color:var(--text-dim)">rs2066844 CT, rs2066845 GC</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">IL23R (Crohn, psoriasis)</span>
-      <div class="compare-cell mom">Sin variante ✅<br><small style="color:var(--text-dim)">rs11209026 GG</small></div>
-      <div class="compare-cell dad">Heterocigoto ⚠️<br><small style="color:var(--text-dim)">rs11209026 GA</small></div>
-    </div>
-  </div>
-
-  <div class="compare-block">
-    <h3>Inflamación & Citokinas</h3>
-    <div class="compare-row">
-      <span class="trait-name">TNF rs1800629</span>
-      <div class="compare-cell mom">GA — respuesta inflamatoria intensa y rápida</div>
-      <div class="compare-cell dad">GG — respuesta normal</div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">IL6 rs1800795</span>
-      <div class="compare-cell mom">CC — IL-6 normal</div>
-      <div class="compare-cell dad">CG — mayor producción IL-6</div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">IL10 rs1800896</span>
-      <div class="compare-cell mom">CC — antiinflamatorio normal</div>
-      <div class="compare-cell dad">TC — menor IL-10 ⚠️<br><small style="color:var(--text-dim)">Inflamación crónica de bajo grado</small></div>
-    </div>
-  </div>
-
-  <div class="compare-block">
-    <h3>Alergia & Inmunidad innata</h3>
-    <div class="compare-row">
-      <span class="trait-name">IL13 rs20541 (alergia)</span>
-      <div class="compare-cell mom">AG — predisposición atópica leve ⚠️</div>
-      <div class="compare-cell dad">GG — sin riesgo ✅</div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">CCR5 rs333 (VIH)</span>
-      <div class="compare-cell mom">II — sin resistencia especial</div>
-      <div class="compare-cell dad">II — sin resistencia especial</div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">HLA-B*57:01 (abacavir)</span>
-      <div class="compare-cell mom">TT — seguro ✅</div>
-      <div class="compare-cell dad">TT — seguro ✅</div>
-    </div>
-  </div>
-</div>
-
-<!-- REPRODUCCIÓN -->
-<div class="section" id="section-reproduccion">
-  <div class="section-header">
-    <h2>Reproducción & hormonas</h2>
-    <p>Perfil hormonal, fertilidad y marcadores reproductivos.</p>
-  </div>
-
-  <div class="compare-block">
-    <div class="compare-header">
-      <span></span>
-      <span style="color:var(--accent-mom)">● Mamá</span>
-      <span style="color:var(--accent-dad)">● Papá</span>
-    </div>
-    <h3>Estrógenos & Andrógenos</h3>
-    <div class="compare-row">
-      <span class="trait-name">CYP19A1 (aromatasa)</span>
-      <div class="compare-cell mom">AA — actividad baja/normal<br><small style="color:var(--text-dim)">Niveles de estrógeno moderados</small></div>
-      <div class="compare-cell dad">GG — aromatasa más activa<br><small style="color:var(--text-dim)">Mayor conversión testosterona→estrógeno</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">COMT rs4680 (detox E2)</span>
-      <div class="compare-cell mom">GG — detoxificación rápida ✅</div>
-      <div class="compare-cell dad">AA — detoxificación lenta<br><small style="color:var(--text-dim)">Mayor acumulación relativa de estrógenos</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">CYP17A1 rs743572</span>
-      <div class="compare-cell mom">AG — síntesis normal</div>
-      <div class="compare-cell dad">AG — idénticos</div>
-    </div>
-  </div>
-
-  <div class="compare-block">
-    <h3>Fertilidad</h3>
-    <div class="compare-row">
-      <span class="trait-name">FSHR rs6166</span>
-      <div class="compare-cell mom">CT — respuesta ovárica moderada<br><small style="color:var(--text-dim)">Predecible en estimulación ovárica</small></div>
-      <div class="compare-cell dad">TT — espermatogénesis favorable ✅</div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">SOP rs2479106</span>
-      <div class="compare-cell mom">AG — alelo de riesgo presente ⚠️<br><small style="color:var(--text-dim)">Monitorear síntomas cíclicos</small></div>
-      <div class="compare-cell dad">AA — sin riesgo</div>
-    </div>
-  </div>
-
-  <div class="compare-block">
-    <h3>Tiroides & Menopausia</h3>
-    <div class="compare-row">
-      <span class="trait-name">TPO rs11675434</span>
-      <div class="compare-cell mom">CC — sin riesgo tiroiditis ✅</div>
-      <div class="compare-cell dad">CT — predisposición leve ⚠️<br><small style="color:var(--text-dim)">Monitorear TSH periódicamente</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">MCM8 (menopausia precoz)</span>
-      <div class="compare-cell mom">CC — sin riesgo ✅</div>
-      <div class="compare-cell dad">— (no aplica)</div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">BRSK1 rs1172822</span>
-      <div class="compare-cell mom">CT — menopausia algo más temprana<br><small style="color:var(--text-dim)">Efecto modesto, rango normal</small></div>
-      <div class="compare-cell dad">— (no aplica)</div>
-    </div>
-  </div>
-</div>
-
-<!-- GRUPO SANGUÍNEO -->
-<div class="section" id="section-sangre">
-  <div class="section-header">
-    <h2>Grupo sanguíneo</h2>
-    <p>Sistemas ABO, Rh y otros grupos eritrocitarios.</p>
-  </div>
-
-  <div class="big-stats">
-    <div class="big-stat">
-      <div class="number" style="color:var(--accent-mom)">A+</div>
-      <div class="label">Mamá · AO / Rr</div>
-    </div>
-    <div class="big-stat">
-      <div class="number" style="color:var(--accent-dad)">B+</div>
-      <div class="label">Papá · BO / Rr o rr</div>
-    </div>
-    <div class="big-stat">
-      <div class="number" style="color:var(--accent-girl)">AB−</div>
-      <div class="label">Hija · AB / rr (confirmado)</div>
-    </div>
-  </div>
-
-  <div class="compare-block">
-    <div class="compare-header">
-      <span></span>
-      <span style="color:var(--accent-mom)">● Mamá</span>
-      <span style="color:var(--accent-dad)">● Papá</span>
-      <span style="color:var(--accent-girl)">● Hija</span>
-    </div>
-    <h3>Genotipos ABO y Rh</h3>
-    <div class="compare-row">
-      <span class="trait-name">Genotipo ABO</span>
-      <div class="compare-cell mom">AO — tipo A<br><small style="color:var(--text-dim)">Un alelo A, un alelo O silente</small></div>
-      <div class="compare-cell dad">BO — tipo B<br><small style="color:var(--text-dim)">Probado por hija AB</small></div>
-      <div class="compare-cell girl">AB — tipo AB<br><small style="color:var(--text-dim)">A de mamá, B de papá</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">Genotipo Rh</span>
-      <div class="compare-cell mom">Rr — Rh positivo<br><small style="color:var(--text-dim)">Probado por hija Rh−</small></div>
-      <div class="compare-cell dad">Rr o rr<br><small style="color:var(--text-dim)">Portador al menos de un alelo r</small></div>
-      <div class="compare-cell girl">rr — Rh negativo<br><small style="color:var(--text-dim)">Un r de cada progenitor</small></div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">Donación</span>
-      <div class="compare-cell mom">Dona a: A+, AB+<br>Recibe de: A±, O±</div>
-      <div class="compare-cell dad">Dona a: B+, AB+<br>Recibe de: B±, O±</div>
-      <div class="compare-cell girl">Dona a: AB−<br>Recibe de: AB±, A±, B±, O±</div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">Duffy (DARC)</span>
-      <div class="compare-cell mom">TT — antígeno presente</div>
-      <div class="compare-cell dad">TT — antígeno presente</div>
-      <div class="compare-cell girl">TT — probable</div>
-    </div>
-    <div class="compare-row">
-      <span class="trait-name">Secretor (FUT2)</span>
-      <div class="compare-cell mom">No secretora probable<br><small style="color:var(--text-dim)">No secreta ABO en fluidos</small></div>
-      <div class="compare-cell dad">No determinado</div>
-      <div class="compare-cell girl">Por determinar</div>
-    </div>
-  </div>
-
-  <div class="wide-card">
-    <h3>La hija como prueba genética</h3>
-    <p>El grupo AB− de la hija funciona como un test genético de ambos progenitores. Al ser tipo AB, <em>necesariamente</em> recibió el alelo A de mamá (confirmado) y el alelo B del padre — lo que prueba que él es tipo B, independientemente de la ambigüedad del chip. Al ser Rh−, recibió un alelo r de cada uno — lo que confirma que mamá es Rr (heterocigota) y el padre también porta al menos un alelo r.</p>
-  </div>
-</div>
-
-<!-- PERFIL HIJA -->
-<div class="section" id="section-hija">
-  <div class="section-header">
-    <h2>Perfil probable — Hija</h2>
-    <p>Estimación basada en los genotipos parentales. Los porcentajes son probabilidades mendelianas.</p>
-  </div>
-
-  <div class="daughter-hero">
-    <h3>🧬 Perfil genético predicho</h3>
-    <p>Ojos claros (confirmado) · Cabello oscuro · Piel más clara que mamá · COMT Val/Met (equilibrada) · Cronótipo mañanero</p>
-  </div>
-
-  <div class="portrait-grid">
-    <div class="portrait-card">
-      <h3>Rasgos físicos</h3>
-      <div class="portrait-item">
-        <span class="pi-label">Ojos</span>
-        <span class="pi-value"><strong>Verde o verde-gris</strong><br><small style="color:var(--text-dim)">HERC2 AA (ambos padres AG) + SLC24A4 GT obligatorio</small></span>
-      </div>
-      <div class="portrait-item">
-        <span class="pi-label">Piel</span>
-        <span class="pi-value">Más clara que mamá<br><small style="color:var(--text-dim)">SLC24A5: 50% AA, 50% AG</small></span>
-      </div>
-      <div class="portrait-item">
-        <span class="pi-label">Cabello color</span>
-        <span class="pi-value">Oscuro (negro/castaño)<br><small style="color:var(--text-dim)">MC1R CC y KITLG TT — ambos homocigotos</small></span>
-      </div>
-      <div class="portrait-item">
-        <span class="pi-label">Cabello textura</span>
-        <span class="pi-value">Lacio con posible onda<br><small style="color:var(--text-dim)">50% GA (onda de mamá), 50% GG (lacio de papá)</small></span>
-      </div>
-      <div class="portrait-item">
-        <span class="pi-label">Cronótipo</span>
-        <span class="pi-value">Mañanera 🌅<br><small style="color:var(--text-dim)">CLOCK AA — certeza absoluta</small></span>
-      </div>
-    </div>
-
-    <div class="portrait-card">
-      <h3>Neurológico</h3>
-      <div class="portrait-item">
-        <span class="pi-label">COMT</span>
-        <span class="pi-value"><strong>Val/Met — certeza absoluta</strong><br><small style="color:var(--text-dim)">El genotipo más equilibrado. Resiliente Y cognitiva.</small></span>
-      </div>
-      <div class="portrait-item">
-        <span class="pi-label">BDNF</span>
-        <span class="pi-value">50% CC (alta plasticidad)<br>50% CT (más sensible)<br><small style="color:var(--text-dim)">rs6265</small></span>
-      </div>
-      <div class="portrait-item">
-        <span class="pi-label">Estrés (FKBP5)</span>
-        <span class="pi-value">50% CC (resiliente)<br>50% TC (más sensible)<br><small style="color:var(--text-dim)">rs1360780</small></span>
-      </div>
-      <div class="portrait-item">
-        <span class="pi-label">Cafeína</span>
-        <span class="pi-value">50% AA (rápida)<br>50% CA (intermedia)<br><small style="color:var(--text-dim)">CYP1A2 rs762551</small></span>
-      </div>
-    </div>
-  </div>
-
-  <div class="compare-block" style="margin-top:16px">
-    <h3>Probabilidades de salud — Lo que pudo heredar</h3>
-
-    <div style="padding: 8px 0">
-      <div class="prob-row">
-        <span class="prob-label">MTHFR C677T heterocigota</span>
-        <div class="prob-track"><div class="prob-fill" style="width:50%"></div></div>
-        <span class="prob-pct">50%</span>
-      </div>
-      <div class="prob-row">
-        <span class="prob-label">MTHFR C677T homocigota ⚠️</span>
-        <div class="prob-track"><div class="prob-fill" style="width:25%;background:var(--accent-shared)"></div></div>
-        <span class="prob-pct">25%</span>
-      </div>
-      <div class="prob-row">
-        <span class="prob-label">HFE H63D portadora</span>
-        <div class="prob-track"><div class="prob-fill" style="width:50%"></div></div>
-        <span class="prob-pct">50%</span>
-      </div>
-      <div class="prob-row">
-        <span class="prob-label">HFE H63D homocigota ⚠️</span>
-        <div class="prob-track"><div class="prob-fill" style="width:25%;background:var(--accent-shared)"></div></div>
-        <span class="prob-pct">25%</span>
-      </div>
-      <div class="prob-row">
-        <span class="prob-label">TCF7L2 DM2 — un alelo riesgo</span>
-        <div class="prob-track"><div class="prob-fill" style="width:50%"></div></div>
-        <span class="prob-pct">50%</span>
-      </div>
-      <div class="prob-row">
-        <span class="prob-label">TCF7L2 DM2 — dos alelos riesgo ⚠️</span>
-        <div class="prob-track"><div class="prob-fill" style="width:25%;background:var(--accent-shared)"></div></div>
-        <span class="prob-pct">25%</span>
-      </div>
-      <div class="prob-row">
-        <span class="prob-label">VKORC1 alta sensibilidad warfarina</span>
-        <div class="prob-track"><div class="prob-fill" style="width:50%"></div></div>
-        <span class="prob-pct">50%</span>
-      </div>
-      <div class="prob-row">
-        <span class="prob-label">APOE ε3/ε3 (sin riesgo Alzheimer) ✅</span>
-        <div class="prob-track"><div class="prob-fill" style="width:100%;background:var(--accent-girl)"></div></div>
-        <span class="prob-pct">~100%</span>
-      </div>
-    </div>
-  </div>
-
-  <div class="wide-card">
-    <h3>Lo heredado con certeza</h3>
-    <div class="subtitle">Genotipos obligatorios por las leyes de Mendel</div>
-    <div class="traits-wrap">
-      <div class="trait-chip"><span class="icon">🧬</span> COMT Val/Met — equilibrio cognitivo</div>
-      <div class="trait-chip"><span class="icon">🌅</span> CLOCK AA — mañanera</div>
-      <div class="trait-chip"><span class="icon">🩸</span> Grupo AB−</div>
-      <div class="trait-chip"><span class="icon">👁️</span> SLC24A4 GT — ojos claros modulados</div>
-      <div class="trait-chip"><span class="icon">☕</span> ABCC11 CC — cerumen húmedo</div>
-      <div class="trait-chip"><span class="icon">🦠</span> HLA-B*57:01 negativo ✅</div>
-    </div>
-  </div>
-
-  <div class="footer-note">
-    <strong>Nota importante:</strong> Este perfil es una predicción probabilística basada en genética mendeliana y asociaciones de GWAS. Los rasgos complejos (altura, comportamiento, salud) son poligénicos y están influenciados por el ambiente. Los ojos claros ya son un dato confirmado. Para un perfil definitivo, sería necesario su propio estudio genético.
-  </div>
-</div>
-
-</main>
-
-<script>
-function showSection(id) {
-  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-  document.getElementById('section-' + id).classList.add('active');
-  event.target.classList.add('active');
-}
-
-function filterPerson(person) {
-  document.querySelectorAll('.person-badge').forEach(b => b.classList.remove('active'));
-  event.currentTarget.classList.add('active');
-  // Could filter content in future; for now just highlight
-}
-
-// Animate ancestry bars on load
-setTimeout(() => {
-  document.querySelectorAll('.anc-fill').forEach(el => {
-    const w = el.style.width;
-    el.style.width = '0';
-    setTimeout(() => el.style.width = w, 100);
-  });
-}, 200);
-</script>
-</body>
-</html>
+  <div class="cblock">
+    <div class="cblock-title">Color de ojos — sistema poligénico</div>
+    <div class="cblock-sub">HERC2 · SLC24A4 · SLC45A2 · OCA2</div>
+    <div class="chead"><span>Gen / Variante</span><span style="color:var(--mom)">Mamá</span><span style="color:var(--dad)">Papá</span><span style="color:var(--girl)">Hija</span></div>
+    <div class="crow">
+      <div class="crow-label">HERC2 rs12913832<small>Interruptor principal claro/oscuro</small></div>
+      <div class="ccell mom"><strong>AG</strong>Heterocigota — un alelo oscuro, uno claro</div>
+      <div class="ccell dad"><strong>AG</strong>Idéntico — heterocigota</div>
+      <div class="ccell girl"><strong>AA 25% · AG 50% · GG 25%</strong><small>50% de heredar heterocigota como ambos</small></div>
+    </div>
+    <div class="crow">
+      <div class="crow-label">SLC24A4 rs12896399<small>Modulador tono dentro del espectro claro</small></div>
+      <div class="ccell mom"><strong>TT</strong>Alelo T empuja hacia verde/avellana</div>
+      <div class="ccell dad"><strong>GG</strong>Alelo G empuja hacia azul</div>
+      <div class="ccell girl ok-cell"><strong>GT — CERTEZA ABSOLUTA</strong><small>Heterocigota obligatoria. Verde o verde
